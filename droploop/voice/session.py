@@ -19,7 +19,7 @@ import uuid
 from fastapi import WebSocket, WebSocketDisconnect
 from google.genai import types as T
 
-from droploop.voice import core_api, latency, live
+from droploop.voice import claim_guard, core_api, latency, live
 from droploop.voice.hub import hub
 
 log = logging.getLogger("droploop.voice")
@@ -36,6 +36,8 @@ class RiderSession:
         self.talking = False
         self.model = ""
         self.calls: dict[str, dict] = {}  # Live call id -> core result (write_id / queued_id)
+        self.said = ""  # agent output transcript of the current turn (memory only, never logged)
+        self.ok_calls: dict[str, tuple[int, str]] = {}  # call id -> (turn, ORDER-ID) of each write that succeeded
 
     async def send(self, obj: dict) -> None:
         await self.ws.send_text(json.dumps(obj))
@@ -45,6 +47,7 @@ class RiderSession:
         self.turn_n += 1
         self.turn = latency.Turn(self.session_id, self.turn_n, self.model, source)
         self.logged = False
+        self.said = ""
 
     def _finish_turn(self) -> dict | None:
         if self.turn is None or self.logged:
@@ -140,6 +143,7 @@ class RiderSession:
             if sc.output_transcription and sc.output_transcription.text:
                 if self.turn:
                     self.turn.mark("out_tx")
+                self.said += sc.output_transcription.text
                 await self.send({"type": "agent", "text": sc.output_transcription.text})
             if sc.model_turn and sc.model_turn.parts:
                 for p in sc.model_turn.parts:
@@ -148,6 +152,7 @@ class RiderSession:
                             await self.send({"type": "first_audio", "turn": self.turn_n})
                         await self.ws.send_bytes(p.inline_data.data)
             if sc.turn_complete:
+                await self._guard_claim()
                 rec = self._finish_turn()
                 await self.send({"type": "turn_done", "turn": self.turn_n, "server": rec})
         if m.tool_call and m.tool_call.function_calls:
@@ -165,6 +170,9 @@ class RiderSession:
                 await self.send({"type": "tool_result", "id": fc.id, "name": fc.name, "args": args, "result": result, "ms": ms})
                 if fc.id:
                     self.calls[fc.id] = result
+                if claim_guard.write_ok(fc.name, result, core_api.READ_TOOLS):
+                    self.ok_calls[fc.id or f"turn{self.turn_n}-{len(self.ok_calls)}"] = (
+                        self.turn_n, str(args.get("order_id", "")).upper())
                 responses.append(T.FunctionResponse(id=fc.id, name=fc.name, response=result))
                 if fc.name not in core_api.READ_TOOLS:
                     changed.append({"tool": fc.name, "args": args, "result": result, "session_id": self.session_id})
@@ -176,12 +184,25 @@ class RiderSession:
         if m.go_away:
             await self.send({"type": "notice", "text": "Session ending soon; tap talk again to reconnect."})
 
+    async def _guard_claim(self) -> None:
+        """The voice said a write is done but no write tool succeeded this turn: tell the rider it is not saved."""
+        if self.turn is None or self.logged:
+            return
+        wrote = any(t == self.turn_n for t, _ in self.ok_calls.values())
+        written = {o for t, o in self.ok_calls.values() if t != self.turn_n and o}
+        if claim_guard.unsaved_claim(self.said, wrote, written):
+            self.turn.unsaved_claim = True
+            log.warning("unsaved claim: session=%s turn=%s (voice said done, no write tool succeeded)",
+                        self.session_id, self.turn_n)
+            await self.send({"type": "unsaved_claim", "turn": self.turn_n, "text": claim_guard.NOT_SAVED})
+
     async def cancel_calls(self, ids) -> None:
         """Barge-in after a tool call: the model cancelled these call ids, so
         take their effect back. A queued item is rejected (nothing was written);
         a direct write is undone through the core undo (never a blind restore)."""
         for cid in ids:
             res = self.calls.pop(cid, None)
+            self.ok_calls.pop(cid, None)  # undone / rejected: no longer counts as saved for the claim guard
             if not res:
                 continue
             if res.get("queued_id") and not res.get("write_id"):

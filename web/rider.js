@@ -162,6 +162,10 @@ function connect() {
         break;
       }
       case 'interrupted': stopPlayback(); line('sys', 'interrupted'); break;
+      case 'unsaved_claim':                      // server guard: the voice said done, nothing was written
+        chip('unsaved-' + m.turn, m.text, 'fail'); line('sys warn', m.text);
+        $('hud-turn').textContent = m.turn + ' NOT saved'; console.warn('DropLoop turn ' + m.turn + ': ' + m.text);
+        break;
       case 'turn_done': lastLine = { you: null, agent: null }; sendHud(); break;
       case 'notice': line('sys', m.text); break;
       case 'error': line('sys', 'Error: ' + m.text); break;

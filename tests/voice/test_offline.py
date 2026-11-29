@@ -238,3 +238,83 @@ def test_tool_response_goes_before_dispatcher_broadcast(monkeypatch):
 def test_prompt_acks_before_writes():
     p = live.system_prompt()
     assert "FIRST say a 2-3 word ack" in p and "Never say \"ho gaya\"" in p
+
+
+def test_claim_guard_flags_done_without_write():
+    from droploop.voice.claim_guard import unsaved_claim
+    # the two real misses from the latency probes (2026-11-29)
+    assert unsaved_claim("Theek hai, likh raha hoon. O-108 delivered, confirm ho gaya", False)
+    assert unsaved_claim("O, one zero seven delivered ho gaya. Cash nahi aaya kya? Bata do, main update kar dunga.", False)
+    assert unsaved_claim("Haan, O-107 delivered mark ho gaya hai. Kuch aur?", False)
+    assert unsaved_claim("Cash 450 save ho gaya.", False)
+    # not claims: a write succeeded, a read-back question, an honest refusal, the ack, an earlier write
+    assert not unsaved_claim("Haan, O-107 delivered mark ho gaya hai. Kuch aur?", True)
+    assert not unsaved_claim("O-102 (flat B, three zero two) delivered ho gaya. Sahi hai?", False)
+    assert not unsaved_claim("O-101 delivered, cash 1500 rupees. Sahi hai ?", False)
+    assert not unsaved_claim("O-112 (flat M, eight zero eight) pehle se delivered tha. Kuch aur?", False)
+    assert not unsaved_claim("Theek hai, likh raha hoon.", False)
+    assert not unsaved_claim("Haan, O-101 delivered ho gaya tha.", False, {"O-101"})
+    assert unsaved_claim("Haan, O-102 delivered ho gaya.", False, {"O-101"})
+
+
+def test_session_guard_shows_not_saved(monkeypatch):
+    """Server side: claim in the output transcript + no successful write -> unsaved_claim event; a real write -> none."""
+    import asyncio
+    from types import SimpleNamespace as NS
+    from droploop.voice import session as sess
+
+    async def changed(_):
+        pass
+
+    class _Live:
+        async def send_tool_response(self, function_responses):
+            pass
+
+    monkeypatch.setattr(sess.hub, "changed", changed)
+    monkeypatch.setattr(sess.latency, "write", lambda rec: None)
+
+    def sc(text=None, done=False):
+        return NS(server_content=NS(interrupted=False, input_transcription=None, model_turn=None, turn_complete=done,
+                                    output_transcription=NS(text=text) if text else None),
+                  tool_call=None, tool_call_cancellation=None, go_away=None)
+
+    rs = sess.RiderSession(_FakeWS())
+    rs._new_turn("text")
+    asyncio.run(rs._handle(_Live(), sc("Theek hai, likh raha hoon. O-108 delivered, ")))
+    asyncio.run(rs._handle(_Live(), sc("confirm ho gaya", done=True)))
+    flags = [e for e in rs.ws.sent if e["type"] == "unsaved_claim"]
+    assert flags and flags[0]["text"] == "NOT saved - please confirm again"
+    done = [e for e in rs.ws.sent if e["type"] == "turn_done"][-1]
+    assert done["server"]["unsaved_claim"] is True
+
+    rs.ws.sent.clear()
+    rs._new_turn("text")
+    fc = NS(id="c9", name="mark_delivered", args={"order_id": "O-101"})
+    asyncio.run(rs._handle(_Live(), NS(server_content=None, tool_call=NS(function_calls=[fc]),
+                                       tool_call_cancellation=None, go_away=None)))
+    asyncio.run(rs._handle(_Live(), sc("O-101 delivered ho gaya.", done=True)))
+    assert not [e for e in rs.ws.sent if e["type"] == "unsaved_claim"]
+    assert [e for e in rs.ws.sent if e["type"] == "turn_done"][-1]["server"]["unsaved_claim"] is False
+
+    # barge-in cancels the write (undone): a later claim in the same turn is flagged again
+    rs.ws.sent.clear()
+    rs._new_turn("text")
+    asyncio.run(rs._handle(_Live(), NS(server_content=None, tool_call=NS(function_calls=[NS(id="c10", name="mark_delivered", args={"order_id": "O-102"})]),
+                                       tool_call_cancellation=None, go_away=None)))
+    asyncio.run(rs.cancel_calls(["c10"]))
+    assert [e for e in rs.ws.sent if e["type"] == "tool_cancelled"]  # the write had succeeded and was undone
+    asyncio.run(rs._handle(_Live(), sc("O-102 delivered ho gaya.", done=True)))
+    assert [e for e in rs.ws.sent if e["type"] == "unsaved_claim"]
+
+
+def test_prompt_reads_back_from_list_then_checks():
+    p = live.system_prompt()
+    assert "speak the read-back from that row RIGHT AWAY" in p and "Say the read-back ONCE" in p
+    assert "O-101 is never A-101" in p and "NOT saved" in p
+    assert "O-101 | flat" in p  # the list the read-back is spoken from
+
+
+def test_rider_js_shows_unsaved_claim():
+    from pathlib import Path
+    js = Path("web/rider.js").read_text()
+    assert "case 'unsaved_claim'" in js and "console.warn" in js and "'sys warn'" in js
