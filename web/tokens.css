@@ -1,0 +1,8 @@
+/* DropLoop app aliases: colours only by reference to the BRAND.lock tokens in brand-tokens.css (no new colour values). */
+:root {
+  --text: var(--ink); --accent-text: var(--surface);
+  --err: var(--error); --live: var(--error); --on-status: var(--surface);
+  --radius: 10px; --gap: 12px;
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+}

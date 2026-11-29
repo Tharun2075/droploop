@@ -1,0 +1,51 @@
+INFO:     Started server process [91968]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:56324 (Press CTRL+C to quit)
+INFO:     127.0.0.1:58043 - "GET /healthz HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58073 - "WebSocket /ws/rider" [accepted]
+INFO:     connection open
+INFO:     127.0.0.1:58102 - "WebSocket /ws/rider" [accepted]
+INFO:     connection open
+INFO:     127.0.0.1:58118 - "WebSocket /ws/rider" [accepted]
+INFO:     connection open
+INFO:     127.0.0.1:58168 - "WebSocket /ws/rider" [accepted]
+INFO:     connection open
+INFO:     127.0.0.1:58210 - "WebSocket /ws/rider" [accepted]
+INFO:     connection open
+INFO:     127.0.0.1:58252 - "WebSocket /ws/rider" [accepted]
+INFO:     connection open
+INFO:     127.0.0.1:58315 - "WebSocket /ws/rider" [accepted]
+INFO:     connection open
+INFO:     127.0.0.1:58372 - "WebSocket /ws/rider" [accepted]
+INFO:     connection open
+INFO:     127.0.0.1:58419 - "WebSocket /ws/rider" [accepted]
+INFO:     connection open
+INFO:     127.0.0.1:58497 - "WebSocket /ws/rider" [accepted]
+INFO:     connection open
+INFO:     127.0.0.1:58538 - "WebSocket /ws/rider" [accepted]
+INFO:     connection open
+INFO:     127.0.0.1:58578 - "WebSocket /ws/rider" [accepted]
+INFO:     connection open
+INFO:     127.0.0.1:58597 - "WebSocket /ws/rider" [accepted]
+INFO:     connection open
+INFO:     127.0.0.1:58621 - "WebSocket /ws/rider" [accepted]
+INFO:     connection open
+INFO:     127.0.0.1:58687 - "WebSocket /ws/rider" [accepted]
+INFO:     connection open
+INFO:     127.0.0.1:58716 - "WebSocket /ws/rider" [accepted]
+INFO:     connection open
+INFO:     127.0.0.1:58763 - "WebSocket /ws/rider" [accepted]
+INFO:     connection open
+INFO:     127.0.0.1:58813 - "WebSocket /ws/rider" [accepted]
+INFO:     connection open
+INFO:     127.0.0.1:59034 - "WebSocket /ws/rider" [accepted]
+INFO:     connection open
+INFO:     127.0.0.1:59143 - "WebSocket /ws/rider" [accepted]
+INFO:     connection open
+INFO:     127.0.0.1:59174 - "WebSocket /ws/rider" [accepted]
+INFO:     connection open
+INFO:     127.0.0.1:59408 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60376 - "WebSocket /ws/rider" [accepted]
+INFO:     connection open
+INFO:     127.0.0.1:60430 - "GET /api/state HTTP/1.1" 200 OK

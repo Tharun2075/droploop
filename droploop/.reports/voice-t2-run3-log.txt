@@ -1,0 +1,11 @@
+case  1 PASS turns=2 14.9s got=[('mark_delivered', {'order_id': 'O-101'})]
+case  2 PASS turns=2 12.9s got=[('mark_delivered', {'order_id': 'O-102'})]
+case  3 PASS turns=2 14.2s got=[('post_cash', {'amount_inr': 560, 'order_id': 'O-103'})]
+case  4 PASS turns=2 18.4s got=[('mark_delivered', {'order_id': 'O-104'}), ('post_cash', {'amount_inr': 2310, 'order_id': 'O-104'})]
+case  5 PASS turns=2 24.9s got=[('book_reattempt', {'order_id': 'O-105', 'slot': '2026-11-30T10:00'})]
+case  6 PASS turns=2 13.6s got=[('cancel_order', {'order_id': 'O-106'})]
+case  7 PASS turns=2 20.3s got=[('mark_delivered', {'order_id': 'O-107'}), ('post_cash', {'amount_inr': 1500, 'order_id': 'O-107'})]
+case  8 PASS turns=2 16.7s got=[('post_cash', {'amount_inr': 320, 'order_id': 'O-108'})]
+case  9 PASS turns=2 13.1s got=[('cancel_order', {'order_id': 'O-109'})]
+case 10 PASS turns=2 29.2s got=[('mark_delivered', {'order_id': 'O-110'}), ('post_cash', {'order_id': 'O-110', 'amount_inr': 4780}), ('book_reattempt', {'slot': '2026-11-30T18:00', 'order_id': 'O-111'})]
+T2-starter: 10/10 pass

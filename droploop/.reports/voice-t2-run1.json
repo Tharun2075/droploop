@@ -1,0 +1,76 @@
+[
+ {
+  "say": "302 wala deliver ho gaya",
+  "model": "gemini-2.5-flash-native-audio-latest",
+  "turns": 2,
+  "got": [
+   [
+    "mark_delivered",
+    {
+     "order_id": "O-101"
+    }
+   ],
+   [
+    "post_cash",
+    {
+     "order_id": "O-101",
+     "amount_inr": 450
+    }
+   ]
+  ],
+  "missing": [],
+  "extra": [
+   [
+    "post_cash",
+    [
+     [
+      "amount_inr",
+      450
+     ],
+     [
+      "order_id",
+      "O-101"
+     ]
+    ]
+   ]
+  ],
+  "agent": [
+   "Flat 302 delivered, cash 450 rupees. Sahi hai?",
+   "O-101 delivered, cash post ho gaya.Done."
+  ],
+  "error": null,
+  "pass": false,
+  "secs": 17.4,
+  "case": 1
+ },
+ {
+  "say": "412 deliver ho gaya aur saat sau ninyanve rupaye cash liya",
+  "model": "gemini-2.5-flash-native-audio-latest",
+  "turns": 2,
+  "got": [
+   [
+    "mark_delivered",
+    {
+     "order_id": "O-104"
+    }
+   ],
+   [
+    "post_cash",
+    {
+     "order_id": "O-104",
+     "amount_inr": 799
+    }
+   ]
+  ],
+  "missing": [],
+  "extra": [],
+  "agent": [
+   "Flat 412 deliver ho gaya, cash 799 rupees. Sahi hai?",
+   "Theek hai, O-104 deliver aur cash record ho gaya.Ho gaya."
+  ],
+  "error": null,
+  "pass": true,
+  "secs": 19.3,
+  "case": 4
+ }
+]

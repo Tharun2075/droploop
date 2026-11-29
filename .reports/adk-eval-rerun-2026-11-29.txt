@@ -1,0 +1,12 @@
+2026-11-29 10:16:40,658 - INFO - before_sleep.py:64 - Retrying google.genai._api_client.BaseApiClient._async_request_onc
+2026-11-29 10:16:40,675 - INFO - before_sleep.py:64 - Retrying google.genai._api_client.BaseApiClient._async_request_onc
+2026-11-29 10:16:40,765 - INFO - before_sleep.py:64 - Retrying google.genai._api_client.BaseApiClient._async_request_onc
+2026-11-29 10:16:42,956 - INFO - before_sleep.py:64 - Retrying google.genai._api_client.BaseApiClient._async_request_onc
+2026-11-29 10:16:46,321 - INFO - before_sleep.py:64 - Retrying google.genai._api_client.BaseApiClient._async_request_onc
+2026-11-29 10:16:46,546 - INFO - before_sleep.py:64 - Retrying google.genai._api_client.BaseApiClient._async_request_onc
+2026-11-29 10:16:46,801 - INFO - before_sleep.py:64 - Retrying google.genai._api_client.BaseApiClient._async_request_onc
+2026-11-29 10:16:48,118 - INFO - before_sleep.py:64 - Retrying google.genai._api_client.BaseApiClient._async_request_onc
+2026-11-29 10:16:56,979 - INFO - before_sleep.py:64 - Retrying google.genai._api_client.BaseApiClient._async_request_onc
+2026-11-29 10:16:57,107 - INFO - before_sleep.py:64 - Retrying google.genai._api_client.BaseApiClient._async_request_onc
+2026-11-29 10:16:57,625 - INFO - before_sleep.py:64 - Retrying google.genai._api_client.BaseApiClient._async_request_onc
+2026-11-29 10:16:58,360 - INFO - before_sleep.py:64 - Retrying google.genai._api_client.BaseApiClient._async_request_onc

@@ -1,0 +1,7 @@
+fastapi>=0.115
+uvicorn[standard]>=0.30
+google-genai>=1.50
+websockets>=13
+numpy>=1.26
+pytest>=8
+hypothesis>=6.100

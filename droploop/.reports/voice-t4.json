@@ -1,0 +1,20 @@
+{
+ "t1": [],
+ "t4": {
+  "interrupted_ms_after_press": 57,
+  "first_readback_audio_ms": -402,
+  "calls": [
+   [
+    "post_cash",
+    {
+     "order_id": "O-103",
+     "amount_inr": 560
+    }
+   ]
+  ],
+  "cash_O103": 560,
+  "agent": "Flat C-12 (O-103) pe cash 450Flat C-12 (O-103) pe 560 rupees, sahi hai?Ho gaya.",
+  "you": " फ्लैट सी12 पे कॅश, साधे 400 मिला na hine 560 हां, सही है।",
+  "pass": true
+ }
+}

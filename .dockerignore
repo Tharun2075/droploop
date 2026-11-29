@@ -1,0 +1,10 @@
+.venv
+.git
+logs
+tests
+tools
+briefs
+noise
+**/__pycache__
+droploop/.reports
+.env

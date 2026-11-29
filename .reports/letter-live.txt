@@ -1,0 +1,6 @@
+USER : L twenty-two deliver ho gaya
+WANT readback: L, two two
+AGENT turn 1: Order L, two two deliver ho gaya, correct?
+AGENT turn 2: Done, order L, two two marked delivered. Aur batao?
+TOOLS: [('mark_delivered', {'order_id': 'O-111'})]
+error: None | tool-pass: True

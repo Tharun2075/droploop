@@ -1,0 +1,1 @@
+T4: PASS interrupted+57 ms, calls=[('post_cash', {'order_id': 'O-103', 'amount_inr': 560})], cash O-103=560

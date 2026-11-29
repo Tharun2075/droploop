@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DropLoop - Rider</title>
+<link rel="stylesheet" href="/static/brand-tokens.css">
+<link rel="stylesheet" href="/static/tokens.css">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <h1>DropLoop rider</h1>
+  <span id="live" class="livebadge">Not sending</span>
+  <a href="/dispatch">Dispatcher</a>
+</header>
+<main>
+  <section class="card">
+    <button id="talk" class="talk primary" disabled>Connecting...</button>
+    <p class="muted" id="how">Hold to talk (or press Space). Audio is only sent while the button is red (the browser keeps the mic open after your first press; close the tab to release it).</p>
+    <div class="row"><input id="text" placeholder="Or type, e.g. 302 deliver ho gaya, 450 cash mila" autocomplete="off"><button id="send">Send</button></div>
+  </section>
+  <section class="card">
+    <h2>Latency (this turn)</h2>
+    <div class="hud">
+      <div><b id="hud-e2fa">-</b><span>speech end to first audio, ms</span></div>
+      <div><b id="hud-tool">-</b><span>tool call, ms</span></div>
+      <div><b id="hud-turn">-</b><span>turn</span></div>
+    </div>
+  </section>
+  <section class="card">
+    <h2>Tool calls</h2>
+    <div id="chips" class="chips"><span class="muted">None yet.</span></div>
+  </section>
+  <section class="card">
+    <h2>Transcript</h2>
+    <div id="transcript"></div>
+  </section>
+  <section class="card privacy">
+    <h2>Privacy</h2>
+    <p>Your voice is sent live to Google Gemini only while the button is held. DropLoop does not store audio: nothing is recorded or kept after the session ends. No voiceprints are made. Only the order updates you confirm (and their text) are saved. This follows India's Digital Personal Data Protection Act, 2023 (DPDP Act). In production, data stays in the Google Cloud region asia-south1 (Mumbai).</p>
+    <p id="model" class="muted"></p>
+  </section>
+</main>
+<script src="/static/rider.js"></script>
+</body>
+</html>

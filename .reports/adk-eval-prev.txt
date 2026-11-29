@@ -1,0 +1,57 @@
+DropLoop ADK eval - real run 2026-11-29 (google-adk 2.15.1, AI Studio free tier)
+Evalset: evals/droploop_closeout.evalset.json (11 cases, 2 turns each)
+Config: evals/test_config.json (tool_trajectory_avg_score >= 0.8 EXACT, response_match_score >= 0.3)
+Model: gemini-3-flash-preview (DROPLOOP_ADK_MODEL)
+
+RESULT: 7 of 11 cases scored, 7/7 PASSED. 4 cases not scored (free daily quota, see below).
+
+Eval Id: dedh_hazaar
+Overall Eval Status: PASSED
+  tool_trajectory_avg_score:  PASSED (1.0)
+  response_match_score:       PASSED (0.6399999999999999)
+  tool_trajectory_avg_score:  PASSED (1.0)
+  response_match_score:       PASSED (0.5)
+Eval Id: reattempt_late_queues
+Overall Eval Status: PASSED
+  tool_trajectory_avg_score:  PASSED (1.0)
+  response_match_score:       PASSED (0.4)
+  tool_trajectory_avg_score:  PASSED (1.0)
+  response_match_score:       PASSED (0.4666666666666667)
+Eval Id: cancel_refused
+Overall Eval Status: PASSED
+  tool_trajectory_avg_score:  PASSED (1.0)
+  response_match_score:       PASSED (0.5555555555555556)
+  tool_trajectory_avg_score:  PASSED (1.0)
+  response_match_score:       PASSED (0.5882352941176471)
+Eval Id: reattempt_in_sla
+Overall Eval Status: PASSED
+  tool_trajectory_avg_score:  PASSED (1.0)
+  response_match_score:       PASSED (0.3846153846153846)
+  tool_trajectory_avg_score:  PASSED (1.0)
+  response_match_score:       PASSED (0.5833333333333334)
+Eval Id: three_actions
+Overall Eval Status: PASSED
+  tool_trajectory_avg_score:  PASSED (1.0)
+  response_match_score:       PASSED (0.6666666666666667)
+  tool_trajectory_avg_score:  PASSED (1.0)
+  response_match_score:       PASSED (0.42424242424242425)
+Eval Id: deliver_cash_two
+Overall Eval Status: PASSED
+  tool_trajectory_avg_score:  PASSED (1.0)
+  response_match_score:       PASSED (0.6399999999999999)
+  tool_trajectory_avg_score:  PASSED (1.0)
+  response_match_score:       PASSED (0.64)
+Eval Id: cash_mismatch_queues
+Overall Eval Status: PASSED
+  tool_trajectory_avg_score:  PASSED (1.0)
+  response_match_score:       PASSED (0.6399999999999999)
+  tool_trajectory_avg_score:  PASSED (1.0)
+  response_match_score:       PASSED (0.6530612244897959)
+
+NOT SCORED (429 RESOURCE_EXHAUSTED, quotaId GenerateRequestsPerDayPerProjectPerModel-FreeTier):
+  prepaid_one, mixed_deliver_reattempt, english_mix, cancel_delivered_queues
+  Tried on gemini-3.8-flash, gemini-3.7-flash and gemini-flash-latest; each model's 20 requests/day were used up.
+  No code errors: every failure in those logs was the per-day free quota (52 + 39 hits of 429).
+  Rerun tomorrow: DROPLOOP_ADK_MODEL=gemini-3-flash-preview uv run adk eval droploop/agent \
+    'evals/droploop_closeout.evalset.json:prepaid_one,mixed_deliver_reattempt,english_mix,cancel_delivered_queues' \
+    --config_file_path evals/test_config.json --print_detailed_results

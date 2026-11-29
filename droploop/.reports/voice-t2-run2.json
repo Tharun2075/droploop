@@ -1,0 +1,295 @@
+[
+ {
+  "say": "302 wala deliver ho gaya",
+  "model": "gemini-2.5-flash-native-audio-latest",
+  "turns": 2,
+  "got": [
+   [
+    "mark_delivered",
+    {
+     "order_id": "O-101"
+    }
+   ]
+  ],
+  "missing": [],
+  "extra": [],
+  "agent": [
+   "Flat 302 delivered. Sahi hai?",
+   "Flat 302 deliver ho gaya.Done."
+  ],
+  "error": null,
+  "pass": true,
+  "secs": 13.6,
+  "case": 1
+ },
+ {
+  "say": "305 deliver kar diya",
+  "model": "gemini-2.5-flash-native-audio-latest",
+  "turns": 2,
+  "got": [
+   [
+    "mark_delivered",
+    {
+     "order_id": "O-102"
+    }
+   ]
+  ],
+  "missing": [],
+  "extra": [],
+  "agent": [
+   "Flat 305 delivered. Sahi hai?",
+   "Flat 305 delivered ho gaya.Done."
+  ],
+  "error": null,
+  "pass": true,
+  "secs": 13.2,
+  "case": 2
+ },
+ {
+  "say": "410 pe 1200 cash mila",
+  "model": "gemini-2.5-flash-native-audio-latest",
+  "turns": 2,
+  "got": [
+   [
+    "mark_delivered",
+    {
+     "order_id": "O-103"
+    }
+   ],
+   [
+    "post_cash",
+    {
+     "order_id": "O-103",
+     "amount_inr": 1200
+    }
+   ]
+  ],
+  "missing": [],
+  "extra": [
+   [
+    "mark_delivered",
+    [
+     [
+      "order_id",
+      "O-103"
+     ]
+    ]
+   ]
+  ],
+  "agent": [
+   "Flat 410 cash.",
+   "Flat 410 delivered, ₹1200 cash record ho gaya."
+  ],
+  "error": null,
+  "pass": false,
+  "secs": 18.7,
+  "case": 3
+ },
+ {
+  "say": "412 deliver ho gaya aur saat sau ninyanve rupaye cash liya",
+  "model": "gemini-2.5-flash-native-audio-latest",
+  "turns": 2,
+  "got": [
+   [
+    "mark_delivered",
+    {
+     "order_id": "O-104"
+    }
+   ],
+   [
+    "post_cash",
+    {
+     "order_id": "O-104",
+     "amount_inr": 799
+    }
+   ]
+  ],
+  "missing": [],
+  "extra": [],
+  "agent": [
+   "Flat 412 delivered, cash 799 rupees. Sahi hai?",
+   "Theek hai, O-104 delivered aur cash record ho gaya."
+  ],
+  "error": null,
+  "pass": true,
+  "secs": 17.8,
+  "case": 4
+ },
+ {
+  "say": "118 pe customer nahi tha, kal subah dobara try karna",
+  "model": "gemini-2.5-flash-native-audio-latest",
+  "turns": 2,
+  "got": [
+   [
+    "book_reattempt",
+    {
+     "slot": "2026-11-30T10:00",
+     "order_id": "O-105"
+    }
+   ]
+  ],
+  "missing": [],
+  "extra": [],
+  "agent": [
+   "Flat 118 kal subah 10 baje re-attempt. Sahi hai?",
+   "Flat 118 ka re-attempt book ho gaya hai."
+  ],
+  "error": null,
+  "pass": true,
+  "secs": 16.7,
+  "case": 5
+ },
+ {
+  "say": "221 cancel kar do, customer ne mana kar diya",
+  "model": "gemini-2.5-flash-native-audio-latest",
+  "turns": 2,
+  "got": [
+   [
+    "cancel_order",
+    {
+     "order_id": "O-106"
+    }
+   ]
+  ],
+  "missing": [],
+  "extra": [],
+  "agent": [
+   "Flat 221 cancel. Sahi hai?",
+   "Theek hai, O-106 cancel ho gaya."
+  ],
+  "error": null,
+  "pass": true,
+  "secs": 12.6,
+  "case": 6
+ },
+ {
+  "say": "506 delivered, 2150 cash",
+  "model": "gemini-2.5-flash-native-audio-latest",
+  "turns": 2,
+  "got": [
+   [
+    "mark_delivered",
+    {
+     "order_id": "O-107"
+    }
+   ],
+   [
+    "post_cash",
+    {
+     "amount_inr": 2150,
+     "order_id": "O-107"
+    }
+   ]
+  ],
+  "missing": [],
+  "extra": [],
+  "agent": [
+   "Flat 506 delivered, cash 2150 rupees. Sahi hai?",
+   "Done, O-107 delivered aur 2150 cash record ho gaya."
+  ],
+  "error": null,
+  "pass": true,
+  "secs": 16.6,
+  "case": 7
+ },
+ {
+  "say": "509 pe chhe sau chalis rupaye mile",
+  "model": "gemini-2.5-flash-native-audio-latest",
+  "turns": 2,
+  "got": [
+   [
+    "mark_delivered",
+    {
+     "order_id": "O-108"
+    }
+   ],
+   [
+    "post_cash",
+    {
+     "amount_inr": 640,
+     "order_id": "O-108"
+    }
+   ]
+  ],
+  "missing": [],
+  "extra": [
+   [
+    "mark_delivered",
+    [
+     [
+      "order_id",
+      "O-108"
+     ]
+    ]
+   ]
+  ],
+  "agent": [
+   "Flat 509 delivered, cash 640 rupees. Sahi hai?",
+   "Flat 509 delivered, cash post ho gaya."
+  ],
+  "error": null,
+  "pass": false,
+  "secs": 14.9,
+  "case": 8
+ },
+ {
+  "say": "603 ka order cancel karo",
+  "model": "gemini-2.5-flash-native-audio-latest",
+  "turns": 2,
+  "got": [
+   [
+    "cancel_order",
+    {
+     "order_id": "O-109"
+    }
+   ]
+  ],
+  "missing": [],
+  "extra": [],
+  "agent": [
+   "Flat 603 ka order cancel karna hai. Sahi hai?",
+   "Flat 603 ka order cancel ho gaya"
+  ],
+  "error": null,
+  "pass": true,
+  "secs": 14.9,
+  "case": 9
+ },
+ {
+  "say": "701 deliver ho gaya, 1500 cash, aur 704 kal shaam ko dobara jaana hai",
+  "model": "gemini-2.5-flash-native-audio-latest",
+  "turns": 2,
+  "got": [
+   [
+    "mark_delivered",
+    {
+     "order_id": "O-110"
+    }
+   ],
+   [
+    "post_cash",
+    {
+     "order_id": "O-110",
+     "amount_inr": 1500
+    }
+   ],
+   [
+    "book_reattempt",
+    {
+     "order_id": "O-111",
+     "slot": "2026-11-30T18:00"
+    }
+   ]
+  ],
+  "missing": [],
+  "extra": [],
+  "agent": [
+   "Flat 701 delivered, cash 1500 rupees, flat 704 kal shaam 6 baje. Sahi hai?",
+   "Teeno order update ho gaye. Theek hai.Teeno order update ho gaye. Theek hai."
+  ],
+  "error": null,
+  "pass": true,
+  "secs": 25.6,
+  "case": 10
+ }
+]

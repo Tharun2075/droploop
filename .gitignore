@@ -1,0 +1,13 @@
+noise/clips/
+.venv/
+__pycache__/
+.reports/*.wav
+.env
+logs/
+.pytest_cache/
+.hypothesis/
+*.pyc
+CONTRACT.md
+briefs/
+.runs/
+.adk/

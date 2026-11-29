@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DropLoop - Dispatcher</title>
+<link rel="stylesheet" href="/static/brand-tokens.css">
+<link rel="stylesheet" href="/static/tokens.css">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <h1>DropLoop dispatcher</h1>
+  <span id="conn" class="livebadge">Connecting</span>
+  <a href="/">Rider</a>
+</header>
+<main>
+  <section class="card">
+    <h2>Needs approval <span id="qcount" class="muted"></span></h2>
+    <div class="tablewrap"><table><thead><tr><th>Action</th><th>Why</th><th>From</th><th></th></tr></thead><tbody id="queue"></tbody></table></div>
+  </section>
+  <section class="card">
+    <h2>Orders</h2>
+    <div class="tablewrap"><table><thead><tr><th>Order</th><th>Flat</th><th>Customer</th><th>Status</th><th>COD</th><th>Cash</th><th>Re-attempt</th></tr></thead><tbody id="orders"></tbody></table></div>
+  </section>
+  <section class="card">
+    <h2>Recent writes</h2>
+    <div class="tablewrap"><table><thead><tr><th>Write</th><th>Change</th><th>By</th><th></th></tr></thead><tbody id="log"></tbody></table></div>
+  </section>
+  <section class="card">
+    <h2>Conflicts</h2>
+    <div id="conflicts" class="muted">None.</div>
+  </section>
+  <p class="privacy">Dispatcher view. No audio is stored; only confirmed text updates are kept (DPDP Act 2023). Production data region: asia-south1.</p>
+</main>
+<script src="/static/dispatch.js"></script>
+</body>
+</html>

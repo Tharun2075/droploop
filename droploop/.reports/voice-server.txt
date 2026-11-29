@@ -1,0 +1,24 @@
+INFO:     Started server process [75481]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:56324 (Press CTRL+C to quit)
+INFO:     127.0.0.1:60502 - "WebSocket /ws/rider" [accepted]
+INFO:     connection open
+INFO:     127.0.0.1:60543 - "WebSocket /ws/rider" [accepted]
+INFO:     connection open
+INFO:     127.0.0.1:60638 - "WebSocket /ws/rider" [accepted]
+INFO:     connection open
+INFO:     127.0.0.1:60759 - "WebSocket /ws/rider" [accepted]
+INFO:     connection open
+INFO:     127.0.0.1:60809 - "WebSocket /ws/rider" [accepted]
+INFO:     connection open
+INFO:     127.0.0.1:61026 - "WebSocket /ws/rider" [accepted]
+INFO:     connection open
+INFO:     127.0.0.1:61182 - "WebSocket /ws/rider" [accepted]
+INFO:     connection open
+INFO:     127.0.0.1:61283 - "WebSocket /ws/rider" [accepted]
+INFO:     connection open
+INFO:     127.0.0.1:61305 - "WebSocket /ws/rider" [accepted]
+INFO:     connection open
+INFO:     127.0.0.1:61359 - "WebSocket /ws/rider" [accepted]
+INFO:     connection open
