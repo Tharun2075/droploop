@@ -16,6 +16,10 @@ function line(kind, text) {
   if (kind === 'you' || kind === 'agent') lastLine[kind] = d;
 }
 
+// Chip/line suffix for a tool result: read tools never say saved.
+function toolTag(name, r) { return r.queued_id ? ' - waiting for dispatcher' : (r.ok ? (READ_TOOLS.includes(name) ? ' - checked' : ' - saved') : ' - ' + (r.reason || 'failed')); }
+const READ_TOOLS = ['lookup_order'];
+
 function chip(id, label, cls) {
   let c = document.querySelector(`[data-call="${id}"]`);
   const box = $('chips');
@@ -146,7 +150,7 @@ function connect() {
         const r = m.result || {};
         toolMs += m.ms || 0; $('hud-tool').textContent = Math.round(toolMs);
         const cls = r.queued_id ? 'queued' : (r.ok ? 'ok' : 'fail');
-        const tag = r.queued_id ? ' - waiting for dispatcher' : (r.ok ? ' - saved' : ' - ' + (r.reason || 'failed'));
+        const tag = toolTag(m.name, r);
         chip(m.id, m.name + ' ' + JSON.stringify(m.args) + tag, cls);
         line('sys', m.name + tag + ' (' + Math.round(m.ms) + ' ms)');
         break;

@@ -60,7 +60,7 @@ G=(gcloud --project="$PROJECT")
 #  --timeout=3600        a WebSocket is one request; the default 300 s cuts the rider off
 #  --session-affinity    a reconnecting rider lands on the same instance (best effort)
 #  --max-instances=1     cost cap only; firestore is shared
-#  --min-instances=0     no idle bill; first request pays a cold start
+#  --min-instances=1     one warm instance: no cold start on a judge's first turn (GCP trial credit)
 #  --concurrency=80      each open socket holds one slot
 CMDS=(
   "${G[*]} services enable run.googleapis.com cloudbuild.googleapis.com artifactregistry.googleapis.com secretmanager.googleapis.com firestore.googleapis.com"
@@ -68,7 +68,7 @@ CMDS=(
   "${G[*]} secrets add-iam-policy-binding ${SECRET} --member=serviceAccount:${SA} --role=roles/secretmanager.secretAccessor"
   "${G[*]} secrets add-iam-policy-binding ${TOKEN_SECRET} --member=serviceAccount:${SA} --role=roles/secretmanager.secretAccessor"
   "${G[*]} projects add-iam-policy-binding ${PROJECT} --member=serviceAccount:${SA} --role=roles/datastore.user --condition=None --format=none"
-  "${G[*]} run deploy ${SERVICE} --source=. --region=${REGION} --service-account=${SA} --allow-unauthenticated --set-secrets=GEMINI_API_KEY=${SECRET}:${SECRET_VERSION},DROPLOOP_DISPATCH_TOKEN=${TOKEN_SECRET}:${TOKEN_VERSION} --set-env-vars=DROPLOOP_STORE=${STORE},DROPLOOP_GCP_PROJECT=${PROJECT},LOG_LEVEL=INFO --timeout=3600 --session-affinity --max-instances=1 --min-instances=0 --concurrency=80 --cpu=1 --memory=512Mi"
+  "${G[*]} run deploy ${SERVICE} --source=. --region=${REGION} --service-account=${SA} --allow-unauthenticated --set-secrets=GEMINI_API_KEY=${SECRET}:${SECRET_VERSION},DROPLOOP_DISPATCH_TOKEN=${TOKEN_SECRET}:${TOKEN_VERSION} --set-env-vars=DROPLOOP_STORE=${STORE},DROPLOOP_GCP_PROJECT=${PROJECT},LOG_LEVEL=INFO --timeout=3600 --session-affinity --max-instances=1 --min-instances=1 --concurrency=80 --cpu=1 --memory=512Mi"
   "${G[*]} run services describe ${SERVICE} --region=${REGION} --format='value(status.url)'"
 )
 

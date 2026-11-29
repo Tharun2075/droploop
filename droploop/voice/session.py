@@ -151,7 +151,7 @@ class RiderSession:
                 rec = self._finish_turn()
                 await self.send({"type": "turn_done", "turn": self.turn_n, "server": rec})
         if m.tool_call and m.tool_call.function_calls:
-            responses = []
+            responses, changed = [], []
             for fc in m.tool_call.function_calls:
                 if self.turn and self.turn.t_first_tool is None:
                     self.turn.t_first_tool = latency.now_ms()
@@ -167,8 +167,10 @@ class RiderSession:
                     self.calls[fc.id] = result
                 responses.append(T.FunctionResponse(id=fc.id, name=fc.name, response=result))
                 if fc.name not in core_api.READ_TOOLS:
-                    await hub.changed({"tool": fc.name, "args": args, "result": result, "session_id": self.session_id})
+                    changed.append({"tool": fc.name, "args": args, "result": result, "session_id": self.session_id})
             await s.send_tool_response(function_responses=responses)
+            for c in changed:  # dispatcher broadcast after the model has its answer: off the audio path
+                await hub.changed(c)
         if m.tool_call_cancellation and m.tool_call_cancellation.ids:
             await self.cancel_calls(m.tool_call_cancellation.ids)
         if m.go_away:

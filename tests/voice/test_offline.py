@@ -211,3 +211,30 @@ def test_local_mode_unchanged_without_token(monkeypatch):
     assert c.post(f"/api/undo/{w}", headers={"origin": "http://testserver"}).status_code == 200
     with c.websocket_connect("/ws/dispatch") as ws:
         assert ws.receive_json()["type"] == "snapshot"
+
+
+def test_tool_response_goes_before_dispatcher_broadcast(monkeypatch):
+    """The model gets its tool answer first; the dispatcher broadcast is off the audio path."""
+    import asyncio
+    from types import SimpleNamespace as NS
+    from droploop.voice import session as sess
+    order = []
+
+    async def changed(_):
+        order.append("hub")
+
+    class _Live:
+        async def send_tool_response(self, function_responses):
+            order.append("tool_response")
+
+    monkeypatch.setattr(sess.hub, "changed", changed)
+    rs = sess.RiderSession(_FakeWS())
+    fc = NS(id="c1", name="mark_delivered", args={"order_id": "O-101"})
+    m = NS(server_content=None, tool_call=NS(function_calls=[fc]), tool_call_cancellation=None, go_away=None)
+    asyncio.run(rs._handle(_Live(), m))
+    assert order == ["tool_response", "hub"]
+
+
+def test_prompt_acks_before_writes():
+    p = live.system_prompt()
+    assert "FIRST say a 2-3 word ack" in p and "Never say \"ho gaya\"" in p
