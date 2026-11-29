@@ -21,8 +21,8 @@ Screenshots come from a local run on synthetic seed data (1 rider, 12 orders), w
 | Speech end to first agent audio (T1) | median 825 ms, p90 856 ms (nearest rank), 10 spoken Hinglish clips, `gemini-3.1-flash-live-preview` | `droploop/.reports/voice-t1t4.json` |
 | Barge-in (T4) | 10/10 runs, playback cut 55-62 ms after the rider starts talking, cash posted once; `gemini-3.8-live` | `droploop/.reports/voice-t1t4.json`, `droploop/.reports/voice-t4.json` |
 | Noise test | 60 clips: 96.7% of amounts right at 5 dB SNR, 90.0% at 0 dB; the read-back exposed 4 of 4 misheard amounts | `docs/noise-RESULTS.md`, `docs/noise-SOURCES.md` |
-| Offline tests | 140 passed | `uv run --extra agent --extra a2a pytest -q` |
-| ADK eval set | 12 cases, all scored on Vertex AI (gemini-3-flash-preview): 11/12 passed; `order_id_not_flat` fails tool trajectory (reads O-101 right but adds an unasked mark_delivered) | `.reports/adk-eval.txt` (earlier free-tier run: `.reports/adk-eval-2026-11-29-api.txt`) |
+| Offline tests | 143 passed | `uv run --extra agent --extra a2a --extra firestore pytest -q` |
+| ADK eval set | 12 cases, all scored on Vertex AI (gemini-3-flash-preview): 12/12 passed, thresholds unchanged; each case runs on its own seeded store (`DROPLOOP_STORE_PER_SESSION=1`) | `.reports/adk-eval.txt` (before the cash-only fix, 11/12: `.reports/adk-eval-2026-11-29-before-cashfix.txt`) |
 
 Caveats: the noise test used one synthetic voice (macOS `say`) over real traffic noise, scored with a flash-lite model
 through `generateContent`, not the Live API. T1 and T4 used different Live models. Thinking budget was the main latency
@@ -87,7 +87,7 @@ GOOGLE_API_KEY=... uv run adk run droploop/agent
 
 ```bash
 uv sync --extra agent --extra a2a   # the agent and deploy tests import google-adk and a2a
-uv run pytest -q                    # 140 offline tests (core, voice, agent, deploy), no key needed
+uv run pytest -q                    # 142 offline tests (core, voice, agent, deploy), no key needed
 uv run python tools/text_harness.py --url ws://127.0.0.1:8000/ws/rider                    # T2, live model, text mode
 uv run python tools/t1_t4_runner.py --base http://127.0.0.1:8000 --t1 20 --out t1t4.json   # T1 latency, T4 barge-in
 uv run python tools/t7_check.py                                                            # T7: HUD vs server latency log
@@ -104,7 +104,7 @@ Vertex AI Agent Engine), `register_gemini_enterprise.py` (adds the agent to a Ge
 - Live on Cloud Run in `asia-south1` (rider page and dispatcher console), deployed with `deploy/cloud_run.sh`;
   state lives in Firestore (`asia-south1`), shared with the Agent Engine agent.
 - The ADK agent runs on Vertex AI Agent Engine and is registered as an agent in a Gemini Enterprise app (30-day trial licence).
-- ADK eval: 11 of 12 cases pass on Vertex AI; `order_id_not_flat` fails because the agent also marks the order delivered when the rider only reports cash (open fix).
+- ADK eval: 12 of 12 cases pass on Vertex AI. "O-101 ka cash 1500 liya" now records cash only and asks "delivered bhi hua?" instead of marking the order delivered.
 - No rider login yet; the dispatcher console is behind a shared token. Enough for the demo, not for production.
 - Gemini Live API calls from the rider page are not pinned to India.
 - Synthetic orders only (1 rider, 12 orders).

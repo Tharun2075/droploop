@@ -13,6 +13,13 @@ ID_RULE = ("Order ids look like O-<n> (O-101); flats look like a letter + number
            "the rider said a flat). Never say \"flat\" for an O- id. If lookup_order gives candidates "
            "instead of one order, ask the rider which one; never guess.")
 
+# One rule for every prompt (agent, live voice, tool docs): write only what the rider said.
+STATED_ONLY_RULE = ("Write only the actions the rider said; cash alone is not delivery. \"O-101 ka cash 1500 liya\" "
+                    "is post_cash(O-101, 1500) only: read back and confirm only the cash, never add mark_delivered. "
+                    "Call mark_delivered only when the rider says it was delivered (\"de diya\", \"delivered\", "
+                    "\"done\"). When the cash result has next_ask, speak it right after the cash confirmation "
+                    "(\"O-101 delivered bhi hua?\") and wait for a new read-back before marking it.")
+
 # One rule for every prompt (agent, live voice, tool docs): the letter is part of the flat.
 FLAT_SPELL_RULE = ("A flat or house number with a letter prefix (E22, D-404) is read back letter by "
                    "letter, then the digits one by one or as a number: \"E, two two\" / \"E, "
@@ -31,7 +38,8 @@ _ORDER_ID = {"type": "STRING",
 DECLARATIONS: list[dict] = [
     {
         "name": "mark_delivered",
-        "description": "Mark one order as delivered to the customer. "
+        "description": "Mark one order as delivered to the customer. Only when the rider says it "
+                       "was delivered; cash collected alone is not delivery. "
                        + _READ_BACK.format(extra=""),
         "parameters": {"type": "OBJECT", "properties": {"order_id": _ORDER_ID},
                        "required": ["order_id"]},

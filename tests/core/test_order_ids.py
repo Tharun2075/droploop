@@ -47,3 +47,22 @@ def test_live_has_lookup_and_prompt_separates_orders_from_flats(store):
     p = live.system_prompt()
     assert 'Orders are "O-<n>"' in p and "lookup_order" in p
     assert "read back every flat number" not in p
+
+
+def test_cash_only_is_not_delivery_in_every_prompt(store):
+    # "O-101 ka cash 1500 liya" must post cash only (ADK eval order_id_not_flat, 2026-11-29).
+    from droploop.agent import agent as A
+    from droploop.core.tool_schemas import DECLARATIONS, STATED_ONLY_RULE
+    assert "cash alone is not delivery" in STATED_ONLY_RULE and "delivered bhi" in STATED_ONLY_RULE
+    assert STATED_ONLY_RULE in live.system_prompt()
+    assert STATED_ONLY_RULE in A.closeout_instruction(None)
+    md = next(d for d in DECLARATIONS if d["name"] == "mark_delivered")
+    assert "cash collected alone is not delivery" in md["description"]
+    assert "cash collected alone is not delivery" in A.mark_delivered.__doc__
+
+
+def test_cash_result_asks_delivered_but_never_marks(store):
+    # Live 2026-11-29: post_cash only, but the voice model said "Aur kuch?" instead of asking.
+    r = tools.post_cash("O-101", 1240, "rider:R-07", "s1", store)
+    assert r["ok"] and r["next_ask"] == "O-101 delivered bhi hua?"
+    assert store.get("orders/O-101")["status"] == "out_for_delivery"

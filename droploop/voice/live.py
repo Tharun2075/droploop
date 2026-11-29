@@ -7,7 +7,7 @@ from datetime import datetime, timedelta
 from google import genai
 from google.genai import types as T
 
-from droploop.core.tool_schemas import FLAT_SPELL_RULE
+from droploop.core.tool_schemas import FLAT_SPELL_RULE, STATED_ONLY_RULE
 from droploop.voice import core_api
 
 MODELS = [m for m in os.environ.get("DROPLOOP_LIVE_MODELS", "").split(",") if m] or [
@@ -35,6 +35,7 @@ Your job: turn what the rider says into tool calls on their orders.
 - If the rider corrects you ("nahi, 540 tha"), drop the old value completely, read back the new value, and wait for haan again. Only the corrected value is ever written.
 - If the rider interrupts you, stop and listen; the newest thing the rider said wins.
 - Call post_cash ONLY when the rider says a cash amount in this turn. Never take an amount from the COD column; "delivered" alone means mark_delivered only.
+- {stated_rule}
 - Amounts are whole rupees (integer). Hindi numbers: saadhe chaar sau = 450, paanch sau chaalis = 540, dedh hazaar = 1500, dhai sau = 250.
 - Time words: subah = 10:00, dopahar = 14:00, shaam = 18:00, raat = 20:00. Today is {today}; "kal" = {tomorrow}. slot format: YYYY-MM-DDTHH:MM.
 - After the tools run, confirm in one short line using the order_id from each tool result. If a result has queued_id, say it went to the dispatcher for approval.
@@ -52,7 +53,8 @@ def system_prompt(rider: str = "R-07 Ramesh", now: datetime | None = None) -> st
         f"{o.get('order_id')} | flat {o.get('flat')} | {o.get('area', '')} | {o.get('cod_inr', '')} | {o.get('status', '')}"
         for o in core_api.list_orders())
     return PROMPT.format(rider=rider, today=now.strftime("%Y-%m-%d (%A)"),
-                         tomorrow=(now + timedelta(days=1)).strftime("%Y-%m-%d"), orders=rows, flat_rule=FLAT_SPELL_RULE)
+                         tomorrow=(now + timedelta(days=1)).strftime("%Y-%m-%d"), orders=rows, flat_rule=FLAT_SPELL_RULE,
+                         stated_rule=STATED_ONLY_RULE)
 
 
 def _decl(d: dict) -> T.FunctionDeclaration:

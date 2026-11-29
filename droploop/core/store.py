@@ -13,6 +13,8 @@ collection (see CONTRACT.md). Extra keys beyond the contract, all additive:
 """
 from __future__ import annotations
 
+import contextvars
+import os
 import time
 import uuid
 from typing import Any
@@ -163,11 +165,36 @@ class Store:
 
 _STORE: Store | None = None
 _SEEDED_DAY: str | None = None
+# Per-session stores (DROPLOOP_STORE_PER_SESSION=1, used by the ADK eval): every
+# session gets its own freshly seeded memory store, so cases that run in parallel
+# never see each other's writes (one case cancelling O-101 must not break another).
+_SESSION_STORE: contextvars.ContextVar[Store | None] = contextvars.ContextVar(
+    "droploop_session_store", default=None)
+_SESSION_STORES: dict[str, Store] = {}
+
+
+def per_session_enabled() -> bool:
+    return os.environ.get("DROPLOOP_STORE_PER_SESSION") == "1"
+
+
+def use_session_store(session_id: str) -> Store:
+    """Bind a fresh seeded store for this session to the current context."""
+    st = _SESSION_STORES.get(session_id)
+    if st is None:
+        from .backend import MemoryBackend
+        from .seed import seed
+        st = _SESSION_STORES[session_id] = Store(MemoryBackend())
+        seed(st)
+    _SESSION_STORE.set(st)
+    return st
 
 
 def get_store() -> Store:
     global _STORE, _SEEDED_DAY
     from .seed import day, daysheet_path, seed
+    st = _SESSION_STORE.get()
+    if st is not None:
+        return st
     if _STORE is None:
         _STORE = Store()
     # A shared store (Firestore) outlives the process: seed once per day, so

@@ -22,14 +22,15 @@ import os
 from typing import Any
 
 from google.adk.agents import LlmAgent
+from google.adk.agents.callback_context import CallbackContext
 from google.adk.agents.readonly_context import ReadonlyContext
 from google.adk.models import FallbackModel, Gemini
 from google.adk.tools import BaseTool, ToolContext
 from google.genai import types
 
-from droploop.core import get_store, queue, tools as core_tools, verifier
+from droploop.core import get_store, queue, store as store_mod, tools as core_tools, verifier
 from droploop.core.seed import RIDER_ID, day
-from droploop.core.tool_schemas import FLAT_SPELL_RULE
+from droploop.core.tool_schemas import FLAT_SPELL_RULE, STATED_ONLY_RULE
 
 DEFAULT_MODELS = ["gemini-3-flash-preview", "gemini-3.8-flash", "gemini-3.7-flash",
                   "gemini-flash-latest"]
@@ -78,10 +79,19 @@ def _who(tool_context: ToolContext | None) -> tuple[str, str | None]:
     return f"rider:{rider}", sid
 
 
+def session_store(callback_context: CallbackContext) -> None:
+    """before_agent_callback: with DROPLOOP_STORE_PER_SESSION=1 (ADK eval) each session
+    works on its own seeded store; otherwise the shared store is used unchanged."""
+    if store_mod.per_session_enabled():
+        store_mod.use_session_store(callback_context.session.id)
+    return None
+
+
 # --- Tools: 1:1 wrappers over droploop.core.tools ---------------------------------
 
 def mark_delivered(order_id: str, tool_context: ToolContext) -> dict:
-    """Mark one order as delivered to the customer.
+    """Mark one order as delivered to the customer. Only when the rider says it was
+    delivered; cash collected alone is not delivery.
 
     Args:
         order_id: Order id exactly as in the rider's list, e.g. "O-104". If the rider
@@ -224,7 +234,8 @@ How you work:
    If an id is not exactly an order id or a flat in the table (e.g. "o one oh one", "101"), call
    lookup_order first; if it returns candidates, ask the rider which one, never guess. Convert Hindi number words to
    digits ("baarah sau chaalis" = 1240, "dedh hazaar" = 1500, "dhai hazaar" = 2500). Times: "shaam 6 baje"
-   = 18:00, "kal" = tomorrow; slots are ISO local like {day()}T18:00.
+   = 18:00, "kal" = tomorrow; slots are ISO local like {day()}T18:00 (HH:MM, no seconds).
+   {STATED_ONLY_RULE}
 2. Before ANY tool call, read every action back in ONE short sentence with the order id and the rupee
    amount as digits (e.g. "O-101 delivered, cash Rs 1240 - sahi hai?"). Do not call tools in that turn.
    {FLAT_SPELL_RULE}
@@ -250,6 +261,7 @@ verifier_agent = LlmAgent(
     description="Explains in Hinglish which rider actions wait for dispatcher approval and why.",
     instruction=VERIFIER_INSTRUCTION,
     tools=[pending_approvals],
+    before_agent_callback=session_store,
 )
 
 root_agent = LlmAgent(
@@ -260,6 +272,7 @@ root_agent = LlmAgent(
                  "actions go to a dispatcher approval queue."),
     instruction=closeout_instruction,
     tools=[lookup_order, mark_delivered, post_cash, book_reattempt, cancel_order],
+    before_agent_callback=session_store,
     before_tool_callback=verifier_gate,
     sub_agents=[verifier_agent],
 )

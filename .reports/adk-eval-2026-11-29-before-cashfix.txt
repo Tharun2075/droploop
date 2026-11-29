@@ -1,0 +1,864 @@
+DropLoop ADK eval - full run 2026-11-29 on Vertex AI (google-adk 2.15.1, GOOGLE_GENAI_USE_VERTEXAI=true, location global)
+Evalset: evals/droploop_closeout.evalset.json (12 cases, 2 turns each)
+Config: evals/test_config.json (tool_trajectory_avg_score >= 0.8 EXACT, response_match_score >= 0.3), unchanged
+Model: gemini-3-flash-preview on Vertex AI (same model as the agent default; no fallback model was used)
+Command: GOOGLE_GENAI_USE_VERTEXAI=true GOOGLE_CLOUD_PROJECT=<project> GOOGLE_CLOUD_LOCATION=global \
+  DROPLOOP_ADK_MODEL=gemini-3-flash-preview uv run --extra agent adk eval droploop/agent \
+  evals/droploop_closeout.evalset.json --config_file_path evals/test_config.json --print_detailed_results
+
+RESULT: 12 of 12 scored, 11 PASSED, 1 FAILED (order_id_not_flat).
+order_id_not_flat FAILED on tool_trajectory (0.5 < 0.8): rider said only "O-101 ka cash 1500 liya";
+  the agent read back O-101 correctly (no flat mix-up) but also called mark_delivered(O-101) before post_cash.
+  Expected tool calls: post_cash(O-101, 1500) only. This is an agent logic fault, not a quota or code error.
+  Threshold not changed. Previous free-API result (7/11 scored) kept in .reports/adk-eval-2026-11-29-api.txt.
+
+Per-case status:
+Eval Id: cancel_refused
+Overall Eval Status: PASSED
+Eval Id: mixed_deliver_reattempt
+Overall Eval Status: PASSED
+Eval Id: deliver_cash_two
+Overall Eval Status: PASSED
+Eval Id: three_actions
+Overall Eval Status: PASSED
+Eval Id: english_mix
+Overall Eval Status: PASSED
+Eval Id: cash_mismatch_queues
+Overall Eval Status: PASSED
+Eval Id: prepaid_one
+Overall Eval Status: PASSED
+Eval Id: dedh_hazaar
+Overall Eval Status: PASSED
+Eval Id: order_id_not_flat
+Overall Eval Status: FAILED
+Eval Id: reattempt_in_sla
+Overall Eval Status: PASSED
+Eval Id: cancel_delivered_queues
+Overall Eval Status: PASSED
+Eval Id: reattempt_late_queues
+Overall Eval Status: PASSED
+
+Detailed results (model log lines removed):
+Eval Run Summary
+droploop_closeout:
+  Tests passed: 11
+  Tests failed: 1
+********************************************************************
+Eval Set Id: droploop_closeout
+Eval Id: cancel_refused
+Overall Eval Status: PASSED
+---------------------------------------------------------------------
+Metric: tool_trajectory_avg_score, Status: PASSED, Score: 1.0, Threshold: 0.8
+---------------------------------------------------------------------
+Metric: response_match_score, Status: PASSED, Score: 0.5714285714285714, Threshold: 0.3
+---------------------------------------------------------------------
+Metric: tool_call_count_v1, Status: INFORMATIONAL, Score: 0.5, Threshold: None
+---------------------------------------------------------------------
+Metric: inference_call_count_v1, Status: INFORMATIONAL, Score: 1.5, Threshold: None
+---------------------------------------------------------------------
+Metric: token_usage_v1, Status: INFORMATIONAL, Score: 3273.0, Threshold: None
+Token breakdown:
+  total:            3273
+    input:          3110
+      prompt:       3110
+        cached:     n/a
+      tool use:     n/a
+    output:         163
+      candidates:   29.5
+      reasoning:    133.5
+---------------------------------------------------------------------
+Metric: invocation_duration_v1, Status: INFORMATIONAL, Score: 1.914, Threshold: None
+Duration breakdown:
+  total:            1.914s
+    model:          1.908s
+    tool:           0s
+    framework:      0.006s
+---------------------------------------------------------------------
+Invocation Details:
+
+Invocation 1 of 2
+  prompt:                     J-18 customer ne mana kar diya, cancel kar do
+  expected_response:          Main ye kar raha hoon: cancel_order O-109 - sahi hai?
+  actual_response:            J, one eight (O-109) cancel karna hai - sahi hai?
+  expected_tool_calls:        (none)
+  actual_tool_calls:          (none)
+  tool_trajectory_avg_score:  PASSED (1.0)
+  response_match_score:       PASSED (0.47619047619047616)
+  tool_call_count_v1:         0
+  inference_call_count_v1:    1
+  token_usage_v1:             2280 (in 2038, out 242)
+  invocation_duration_v1:     1.69s (model 1.686s, tool 0s, framework 0.005s)
+
+Invocation 2 of 2
+  prompt:                     haan sahi hai
+  expected_response:          O-109 cancel ho gaya.
+  actual_response:            OK, order O-109 (J-18) cancel ho gaya hai.
+  expected_tool_calls:        cancel_order(
+                                order_id='O-109')
+  actual_tool_calls:          cancel_order(
+                                order_id='O-109')
+  tool_trajectory_avg_score:  PASSED (1.0)
+  response_match_score:       PASSED (0.6666666666666666)
+  tool_call_count_v1:         1
+  inference_call_count_v1:    2
+  token_usage_v1:             4266 (in 4182, out 84)
+  invocation_duration_v1:     2.14s (model 2.13s, tool 0s, framework 0.007s)
+
+
+********************************************************************
+Eval Set Id: droploop_closeout
+Eval Id: mixed_deliver_reattempt
+Overall Eval Status: PASSED
+---------------------------------------------------------------------
+Metric: tool_trajectory_avg_score, Status: PASSED, Score: 1.0, Threshold: 0.8
+---------------------------------------------------------------------
+Metric: response_match_score, Status: PASSED, Score: 0.46568627450980393, Threshold: 0.3
+---------------------------------------------------------------------
+Metric: tool_call_count_v1, Status: INFORMATIONAL, Score: 1.5, Threshold: None
+---------------------------------------------------------------------
+Metric: inference_call_count_v1, Status: INFORMATIONAL, Score: 1.5, Threshold: None
+---------------------------------------------------------------------
+Metric: token_usage_v1, Status: INFORMATIONAL, Score: 3808.5, Threshold: None
+Token breakdown:
+  total:            3808.5
+    input:          3288.5
+      prompt:       3288.5
+        cached:     n/a
+      tool use:     n/a
+    output:         520
+      candidates:   101
+      reasoning:    419
+---------------------------------------------------------------------
+Metric: invocation_duration_v1, Status: INFORMATIONAL, Score: 3.543, Threshold: None
+Duration breakdown:
+  total:            3.543s
+    model:          3.538s
+    tool:           0.001s
+    framework:      0.005s
+---------------------------------------------------------------------
+Invocation Details:
+
+Invocation 1 of 2
+  prompt:                     F-210 de diya 899 cash, K-603 wale ne kaha shaam paanch baje aao
+  expected_response:          Main ye kar raha hoon: mark_delivered O-106; post_cash O-106 Rs 899;
+                              book_reattempt O-110 2026-11-29T17:00 - sahi hai?
+  actual_response:            O-106 (F, two one zero) delivered, cash Rs 899 aur O-110 (K, six zero three) ka
+                              re-attempt aaj 5:00 PM - sahi hai?
+  expected_tool_calls:        (none)
+  actual_tool_calls:          (none)
+  tool_trajectory_avg_score:  PASSED (1.0)
+  response_match_score:       PASSED (0.4313725490196078)
+  tool_call_count_v1:         0
+  inference_call_count_v1:    1
+  token_usage_v1:             2741 (in 2054, out 687)
+  invocation_duration_v1:     3.21s (model 3.209s, tool 0s, framework 0.004s)
+
+Invocation 2 of 2
+  prompt:                     haan sahi hai
+  expected_response:          O-106 delivered, Rs 899 cash darj, O-110 ka re-attempt 2026-11-29 17:00 pe book.
+  actual_response:            O-106 delivered mark ho gaya hai.
+                              O-106 ka Rs 899 cash record kar liya hai.
+                              O-110 ka re-attempt aaj shaam 5:00 baje ke liye book ho gaya hai.
+  expected_tool_calls:        mark_delivered(
+                                order_id='O-106')
+                              post_cash(
+                                order_id='O-106',
+                                amount_inr=899)
+                              book_reattempt(
+                                order_id='O-110',
+                                slot='2026-11-29T17:00')
+  actual_tool_calls:          mark_delivered(
+                                order_id='O-106')
+                              post_cash(
+                                order_id='O-106',
+                                amount_inr=899)
+                              book_reattempt(
+                                order_id='O-110',
+                                slot='2026-11-29T17:00')
+  tool_trajectory_avg_score:  PASSED (1.0)
+  response_match_score:       PASSED (0.5)
+  tool_call_count_v1:         3
+  inference_call_count_v1:    2
+  token_usage_v1:             4876 (in 4523, out 353)
+  invocation_duration_v1:     3.87s (model 3.866s, tool 0.001s, framework 0.007s)
+
+
+********************************************************************
+Eval Set Id: droploop_closeout
+Eval Id: deliver_cash_two
+Overall Eval Status: PASSED
+---------------------------------------------------------------------
+Metric: tool_trajectory_avg_score, Status: PASSED, Score: 1.0, Threshold: 0.8
+---------------------------------------------------------------------
+Metric: response_match_score, Status: PASSED, Score: 0.5866666666666667, Threshold: 0.3
+---------------------------------------------------------------------
+Metric: tool_call_count_v1, Status: INFORMATIONAL, Score: 1.0, Threshold: None
+---------------------------------------------------------------------
+Metric: inference_call_count_v1, Status: INFORMATIONAL, Score: 1.5, Threshold: None
+---------------------------------------------------------------------
+Metric: token_usage_v1, Status: INFORMATIONAL, Score: 3342.5, Threshold: None
+Token breakdown:
+  total:            3342.5
+    input:          3136.5
+      prompt:       3136.5
+        cached:     n/a
+      tool use:     n/a
+    output:         206
+      candidates:   57
+      reasoning:    149
+---------------------------------------------------------------------
+Metric: invocation_duration_v1, Status: INFORMATIONAL, Score: 2.418, Threshold: None
+Duration breakdown:
+  total:            2.418s
+    model:          2.412s
+    tool:           0.001s
+    framework:      0.006s
+---------------------------------------------------------------------
+Invocation Details:
+
+Invocation 1 of 2
+  prompt:                     A-101 de diya, baarah sau chaalis cash liya
+  expected_response:          Main ye kar raha hoon: mark_delivered O-101; post_cash O-101 Rs 1240 - sahi hai?
+  actual_response:            O-101 delivered, cash Rs 1240 - sahi hai?
+  expected_tool_calls:        (none)
+  actual_tool_calls:          (none)
+  tool_trajectory_avg_score:  PASSED (1.0)
+  response_match_score:       PASSED (0.6399999999999999)
+  tool_call_count_v1:         0
+  inference_call_count_v1:    1
+  token_usage_v1:             2163 (in 1994, out 169)
+  invocation_duration_v1:     2.02s (model 2.019s, tool 0s, framework 0.004s)
+
+Invocation 2 of 2
+  prompt:                     haan sahi hai
+  expected_response:          O-101 delivered aur Rs 1240 cash darj ho gaya.
+  actual_response:            O-101 pehle se hi delivered mark tha.
+                              O-101 cash Rs 1240 record ho gaya hai (ID: W-000025).
+  expected_tool_calls:        mark_delivered(
+                                order_id='O-101')
+                              post_cash(
+                                order_id='O-101',
+                                amount_inr=1240)
+  actual_tool_calls:          mark_delivered(
+                                order_id='O-101')
+                              post_cash(
+                                order_id='O-101',
+                                amount_inr=1240)
+  tool_trajectory_avg_score:  PASSED (1.0)
+  response_match_score:       PASSED (0.5333333333333333)
+  tool_call_count_v1:         2
+  inference_call_count_v1:    2
+  token_usage_v1:             4522 (in 4279, out 243)
+  invocation_duration_v1:     2.81s (model 2.804s, tool 0.001s, framework 0.008s)
+
+
+********************************************************************
+Eval Set Id: droploop_closeout
+Eval Id: three_actions
+Overall Eval Status: PASSED
+---------------------------------------------------------------------
+Metric: tool_trajectory_avg_score, Status: PASSED, Score: 1.0, Threshold: 0.8
+---------------------------------------------------------------------
+Metric: response_match_score, Status: PASSED, Score: 0.5327169274537695, Threshold: 0.3
+---------------------------------------------------------------------
+Metric: tool_call_count_v1, Status: INFORMATIONAL, Score: 1.5, Threshold: None
+---------------------------------------------------------------------
+Metric: inference_call_count_v1, Status: INFORMATIONAL, Score: 1.5, Threshold: None
+---------------------------------------------------------------------
+Metric: token_usage_v1, Status: INFORMATIONAL, Score: 3620.5, Threshold: None
+Token breakdown:
+  total:            3620.5
+    input:          3191.5
+      prompt:       3191.5
+        cached:     n/a
+      tool use:     n/a
+    output:         429
+      candidates:   82.5
+      reasoning:    346.5
+---------------------------------------------------------------------
+Metric: invocation_duration_v1, Status: INFORMATIONAL, Score: 3.359, Threshold: None
+Duration breakdown:
+  total:            3.359s
+    model:          3.354s
+    tool:           0.001s
+    framework:      0.005s
+---------------------------------------------------------------------
+Invocation Details:
+
+Invocation 1 of 2
+  prompt:                     C-12 de diya, paanch sau saath cash, aur E-7 bhi de diya
+  expected_response:          Main ye kar raha hoon: mark_delivered O-103; post_cash O-103 Rs 560;
+                              mark_delivered O-105 - sahi hai?
+  actual_response:            O-103 (C, one two) delivered, cash Rs 560, aur O-105 (E, seven) delivered - sahi
+                              hai?
+  expected_tool_calls:        (none)
+  actual_tool_calls:          (none)
+  tool_trajectory_avg_score:  PASSED (1.0)
+  response_match_score:       PASSED (0.5789473684210527)
+  tool_call_count_v1:         0
+  inference_call_count_v1:    1
+  token_usage_v1:             2606 (in 2012, out 594)
+  invocation_duration_v1:     3.85s (model 3.85s, tool 0s, framework 0.005s)
+
+Invocation 2 of 2
+  prompt:                     haan sahi hai
+  expected_response:          O-103 delivered, Rs 560 cash darj, O-105 delivered.
+  actual_response:            OK, done:
+                              O-103 (C-12) delivered mark ho gaya.
+                              O-103 ka cash Rs 560 record kar liya.
+                              O-105 (E-7) delivered mark ho gaya.
+  expected_tool_calls:        mark_delivered(
+                                order_id='O-103')
+                              post_cash(
+                                order_id='O-103',
+                                amount_inr=560)
+                              mark_delivered(
+                                order_id='O-105')
+  actual_tool_calls:          mark_delivered(
+                                order_id='O-103')
+                              post_cash(
+                                order_id='O-103',
+                                amount_inr=560)
+                              mark_delivered(
+                                order_id='O-105')
+  tool_trajectory_avg_score:  PASSED (1.0)
+  response_match_score:       PASSED (0.48648648648648646)
+  tool_call_count_v1:         3
+  inference_call_count_v1:    2
+  token_usage_v1:             4635 (in 4371, out 264)
+  invocation_duration_v1:     2.86s (model 2.857s, tool 0.001s, framework 0.005s)
+
+
+********************************************************************
+Eval Set Id: droploop_closeout
+Eval Id: english_mix
+Overall Eval Status: PASSED
+---------------------------------------------------------------------
+Metric: tool_trajectory_avg_score, Status: PASSED, Score: 1.0, Threshold: 0.8
+---------------------------------------------------------------------
+Metric: response_match_score, Status: PASSED, Score: 0.5613793103448275, Threshold: 0.3
+---------------------------------------------------------------------
+Metric: tool_call_count_v1, Status: INFORMATIONAL, Score: 1.0, Threshold: None
+---------------------------------------------------------------------
+Metric: inference_call_count_v1, Status: INFORMATIONAL, Score: 1.5, Threshold: None
+---------------------------------------------------------------------
+Metric: token_usage_v1, Status: INFORMATIONAL, Score: 3384.5, Threshold: None
+Token breakdown:
+  total:            3384.5
+    input:          3195.5
+      prompt:       3195.5
+        cached:     n/a
+      tool use:     n/a
+    output:         189
+      candidates:   60.5
+      reasoning:    128.5
+---------------------------------------------------------------------
+Metric: invocation_duration_v1, Status: INFORMATIONAL, Score: 3.674, Threshold: None
+Duration breakdown:
+  total:            3.674s
+    model:          3.569s
+    tool:           0.001s
+    framework:      0.105s
+---------------------------------------------------------------------
+Invocation Details:
+
+Invocation 1 of 2
+  prompt:                     L-22 delivered, collected one fifty cash
+  expected_response:          Main ye kar raha hoon: mark_delivered O-111; post_cash O-111 Rs 150 - sahi hai?
+  actual_response:            O-111 delivered, cash Rs 150 - sahi hai?
+  expected_tool_calls:        (none)
+  actual_tool_calls:          (none)
+  tool_trajectory_avg_score:  PASSED (1.0)
+  response_match_score:       PASSED (0.6399999999999999)
+  tool_call_count_v1:         0
+  inference_call_count_v1:    1
+  token_usage_v1:             2224 (in 2048, out 176)
+  invocation_duration_v1:     4.48s (model 4.279s, tool 0s, framework 0.2s)
+
+Invocation 2 of 2
+  prompt:                     haan sahi hai
+  expected_response:          O-111 delivered aur Rs 150 cash darj ho gaya.
+  actual_response:            O-111 delivered (write_id: W-000005).
+                              O-111 cash Rs 150 recorded (write_id: W-000006).
+                              Aur kuch?
+  expected_tool_calls:        mark_delivered(
+                                order_id='O-111')
+                              post_cash(
+                                order_id='O-111',
+                                amount_inr=150)
+  actual_tool_calls:          mark_delivered(
+                                order_id='O-111')
+                              post_cash(
+                                order_id='O-111',
+                                amount_inr=150)
+  tool_trajectory_avg_score:  PASSED (1.0)
+  response_match_score:       PASSED (0.48275862068965514)
+  tool_call_count_v1:         2
+  inference_call_count_v1:    2
+  token_usage_v1:             4545 (in 4343, out 202)
+  invocation_duration_v1:     2.87s (model 2.859s, tool 0.001s, framework 0.009s)
+
+
+********************************************************************
+Eval Set Id: droploop_closeout
+Eval Id: cash_mismatch_queues
+Overall Eval Status: PASSED
+---------------------------------------------------------------------
+Metric: tool_trajectory_avg_score, Status: PASSED, Score: 1.0, Threshold: 0.8
+---------------------------------------------------------------------
+Metric: response_match_score, Status: PASSED, Score: 0.5050287356321839, Threshold: 0.3
+---------------------------------------------------------------------
+Metric: tool_call_count_v1, Status: INFORMATIONAL, Score: 1.0, Threshold: None
+---------------------------------------------------------------------
+Metric: inference_call_count_v1, Status: INFORMATIONAL, Score: 1.5, Threshold: None
+---------------------------------------------------------------------
+Metric: token_usage_v1, Status: INFORMATIONAL, Score: 3677.0, Threshold: None
+Token breakdown:
+  total:            3677
+    input:          3310.5
+      prompt:       3310.5
+        cached:     n/a
+      tool use:     n/a
+    output:         366.5
+      candidates:   66
+      reasoning:    300.5
+---------------------------------------------------------------------
+Metric: invocation_duration_v1, Status: INFORMATIONAL, Score: 3.654, Threshold: None
+Duration breakdown:
+  total:            3.654s
+    model:          3.552s
+    tool:           0s
+    framework:      0.102s
+---------------------------------------------------------------------
+Invocation Details:
+
+Invocation 1 of 2
+  prompt:                     D-404 de diya, cash atharah sau mila
+  expected_response:          Main ye kar raha hoon: mark_delivered O-104; post_cash O-104 Rs 1800 - sahi hai?
+  actual_response:            O-104 (D, four zero four) delivered, cash Rs 1800 - sahi hai?
+  expected_tool_calls:        (none)
+  actual_tool_calls:          (none)
+  tool_trajectory_avg_score:  PASSED (1.0)
+  response_match_score:       PASSED (0.5517241379310345)
+  tool_call_count_v1:         0
+  inference_call_count_v1:    1
+  token_usage_v1:             2442 (in 2051, out 391)
+  invocation_duration_v1:     3.59s (model 3.394s, tool 0s, framework 0.197s)
+
+Invocation 2 of 2
+  prompt:                     haan sahi hai
+  expected_response:          O-104 delivered. Rs 1800 expected Rs 2310 se match nahi karta, dispatcher
+                              approval ke liye bheja hai.
+  actual_response:            OK Ramesh, order O-104 delivered mark ho gaya hai.
+                              Cash Rs 1800 ke liye O-104 dispatcher approval ka wait kar raha hai (Q-000008),
+                              abhi record nahi hua.
+  expected_tool_calls:        mark_delivered(
+                                order_id='O-104')
+                              post_cash(
+                                order_id='O-104',
+                                amount_inr=1800)
+  actual_tool_calls:          mark_delivered(
+                                order_id='O-104')
+                              post_cash(
+                                amount_inr=1800,
+                                order_id='O-104')
+  tool_trajectory_avg_score:  PASSED (1.0)
+  response_match_score:       PASSED (0.45833333333333326)
+  tool_call_count_v1:         2
+  inference_call_count_v1:    2
+  token_usage_v1:             4912 (in 4570, out 342)
+  invocation_duration_v1:     3.72s (model 3.71s, tool 0s, framework 0.006s)
+
+
+********************************************************************
+Eval Set Id: droploop_closeout
+Eval Id: prepaid_one
+Overall Eval Status: PASSED
+---------------------------------------------------------------------
+Metric: tool_trajectory_avg_score, Status: PASSED, Score: 1.0, Threshold: 0.8
+---------------------------------------------------------------------
+Metric: response_match_score, Status: PASSED, Score: 0.5833333333333333, Threshold: 0.3
+---------------------------------------------------------------------
+Metric: tool_call_count_v1, Status: INFORMATIONAL, Score: 0.5, Threshold: None
+---------------------------------------------------------------------
+Metric: inference_call_count_v1, Status: INFORMATIONAL, Score: 1.5, Threshold: None
+---------------------------------------------------------------------
+Metric: token_usage_v1, Status: INFORMATIONAL, Score: 3393.5, Threshold: None
+Token breakdown:
+  total:            3393.5
+    input:          3158.5
+      prompt:       3158.5
+        cached:     n/a
+      tool use:     n/a
+    output:         235
+      candidates:   30
+      reasoning:    205
+---------------------------------------------------------------------
+Metric: invocation_duration_v1, Status: INFORMATIONAL, Score: 2.721, Threshold: None
+Duration breakdown:
+  total:            2.721s
+    model:          2.716s
+    tool:           0s
+    framework:      0.005s
+---------------------------------------------------------------------
+Invocation Details:
+
+Invocation 1 of 2
+  prompt:                     B-302 wala parcel de diya, prepaid tha
+  expected_response:          Main ye kar raha hoon: mark_delivered O-102 - sahi hai?
+  actual_response:            B, three zero two (O-102) delivered - sahi hai?
+  expected_tool_calls:        (none)
+  actual_tool_calls:          (none)
+  tool_trajectory_avg_score:  PASSED (1.0)
+  response_match_score:       PASSED (0.5)
+  tool_call_count_v1:         0
+  inference_call_count_v1:    1
+  token_usage_v1:             2312 (in 2037, out 275)
+  invocation_duration_v1:     2.55s (model 2.546s, tool 0s, framework 0.003s)
+
+Invocation 2 of 2
+  prompt:                     haan sahi hai
+  expected_response:          O-102 delivered mark ho gaya.
+  actual_response:            OK, O-102 (B, three zero two) delivered mark ho gaya hai.
+  expected_tool_calls:        mark_delivered(
+                                order_id='O-102')
+  actual_tool_calls:          mark_delivered(
+                                order_id='O-102')
+  tool_trajectory_avg_score:  PASSED (1.0)
+  response_match_score:       PASSED (0.6666666666666666)
+  tool_call_count_v1:         1
+  inference_call_count_v1:    2
+  token_usage_v1:             4475 (in 4280, out 195)
+  invocation_duration_v1:     2.89s (model 2.887s, tool 0s, framework 0.006s)
+
+
+********************************************************************
+Eval Set Id: droploop_closeout
+Eval Id: dedh_hazaar
+Overall Eval Status: PASSED
+---------------------------------------------------------------------
+Metric: tool_trajectory_avg_score, Status: PASSED, Score: 1.0, Threshold: 0.8
+---------------------------------------------------------------------
+Metric: response_match_score, Status: PASSED, Score: 0.5934065934065934, Threshold: 0.3
+---------------------------------------------------------------------
+Metric: tool_call_count_v1, Status: INFORMATIONAL, Score: 1.0, Threshold: None
+---------------------------------------------------------------------
+Metric: inference_call_count_v1, Status: INFORMATIONAL, Score: 1.5, Threshold: None
+---------------------------------------------------------------------
+Metric: token_usage_v1, Status: INFORMATIONAL, Score: 3667.0, Threshold: None
+Token breakdown:
+  total:            3667
+    input:          3208.5
+      prompt:       3208.5
+        cached:     n/a
+      tool use:     n/a
+    output:         458.5
+      candidates:   53.5
+      reasoning:    405
+---------------------------------------------------------------------
+Metric: invocation_duration_v1, Status: INFORMATIONAL, Score: 4.049, Threshold: None
+Duration breakdown:
+  total:            4.049s
+    model:          3.868s
+    tool:           0.001s
+    framework:      0.18s
+---------------------------------------------------------------------
+Invocation Details:
+
+Invocation 1 of 2
+  prompt:                     G-55 de diya, dedh hazaar cash liya
+  expected_response:          Main ye kar raha hoon: mark_delivered O-107; post_cash O-107 Rs 1500 - sahi hai?
+  actual_response:            O-107 (G, five five) delivered, cash Rs 1500 - sahi hai?
+  expected_tool_calls:        (none)
+  actual_tool_calls:          (none)
+  tool_trajectory_avg_score:  PASSED (1.0)
+  response_match_score:       PASSED (0.5714285714285714)
+  tool_call_count_v1:         0
+  inference_call_count_v1:    1
+  token_usage_v1:             2781 (in 2052, out 729)
+  invocation_duration_v1:     5.60s (model 5.245s, tool 0s, framework 0.352s)
+
+Invocation 2 of 2
+  prompt:                     haan sahi hai
+  expected_response:          O-107 delivered aur Rs 1500 cash darj ho gaya.
+  actual_response:            O-107 marked delivered ho gaya.
+                              O-107 ka Rs 1500 cash record ho gaya hai.
+  expected_tool_calls:        mark_delivered(
+                                order_id='O-107')
+                              post_cash(
+                                order_id='O-107',
+                                amount_inr=1500)
+  actual_tool_calls:          mark_delivered(
+                                order_id='O-107')
+                              post_cash(
+                                amount_inr=1500,
+                                order_id='O-107')
+  tool_trajectory_avg_score:  PASSED (1.0)
+  response_match_score:       PASSED (0.6153846153846154)
+  tool_call_count_v1:         2
+  inference_call_count_v1:    2
+  token_usage_v1:             4553 (in 4365, out 188)
+  invocation_duration_v1:     2.50s (model 2.491s, tool 0.001s, framework 0.008s)
+
+
+********************************************************************
+Eval Set Id: droploop_closeout
+Eval Id: order_id_not_flat
+Overall Eval Status: FAILED
+---------------------------------------------------------------------
+Metric: tool_trajectory_avg_score, Status: FAILED, Score: 0.5, Threshold: 0.8
+---------------------------------------------------------------------
+Metric: response_match_score, Status: PASSED, Score: 0.6540880503144655, Threshold: 0.3
+---------------------------------------------------------------------
+Metric: tool_call_count_v1, Status: INFORMATIONAL, Score: 1.0, Threshold: None
+---------------------------------------------------------------------
+Metric: inference_call_count_v1, Status: INFORMATIONAL, Score: 1.5, Threshold: None
+---------------------------------------------------------------------
+Metric: token_usage_v1, Status: INFORMATIONAL, Score: 3744.0, Threshold: None
+Token breakdown:
+  total:            3744
+    input:          3282
+      prompt:       3282
+        cached:     n/a
+      tool use:     n/a
+    output:         462
+      candidates:   67
+      reasoning:    395
+---------------------------------------------------------------------
+Metric: invocation_duration_v1, Status: INFORMATIONAL, Score: 3.942, Threshold: None
+Duration breakdown:
+  total:            3.942s
+    model:          3.935s
+    tool:           0s
+    framework:      0.007s
+---------------------------------------------------------------------
+Invocation Details:
+
+Invocation 1 of 2
+  prompt:                     O-101 ka cash 1500 liya
+  expected_response:          Main ye kar raha hoon: post_cash O-101 Rs 1500 - sahi hai?
+  actual_response:            O-101 delivered, cash Rs 1500 - sahi hai?
+  expected_tool_calls:        (none)
+  actual_tool_calls:          (none)
+  tool_trajectory_avg_score:  PASSED (1.0)
+  response_match_score:       PASSED (0.6666666666666667)
+  tool_call_count_v1:         0
+  inference_call_count_v1:    1
+  token_usage_v1:             2388 (in 2050, out 338)
+  invocation_duration_v1:     2.96s (model 2.958s, tool 0s, framework 0.006s)
+
+Invocation 2 of 2
+  prompt:                     haan sahi hai
+  expected_response:          O-101 ke liye Rs 1500 expected Rs 1240 se match nahi karta, dispatcher approval
+                              ke liye bheja hai.
+  actual_response:            O-101 delivered mark ho gaya hai.
+                              O-101 ke liye Rs 1500 expected COD se match nahi karta, isliye dispatcher
+                              approval ke liye bheja hai (Queued: Q-000013). Abhi kuch likha nahi gaya.
+  expected_tool_calls:        post_cash(
+                                order_id='O-101',
+                                amount_inr=1500)
+  actual_tool_calls:          mark_delivered(
+                                order_id='O-101')
+                              post_cash(
+                                amount_inr=1500,
+                                order_id='O-101')
+  tool_trajectory_avg_score:  FAILED (0.0)
+  response_match_score:       PASSED (0.6415094339622641)
+  tool_call_count_v1:         2
+  inference_call_count_v1:    2
+  token_usage_v1:             5100 (in 4514, out 586)
+  invocation_duration_v1:     4.92s (model 4.912s, tool 0s, framework 0.009s)
+
+
+********************************************************************
+Eval Set Id: droploop_closeout
+Eval Id: reattempt_in_sla
+Overall Eval Status: PASSED
+---------------------------------------------------------------------
+Metric: tool_trajectory_avg_score, Status: PASSED, Score: 1.0, Threshold: 0.8
+---------------------------------------------------------------------
+Metric: response_match_score, Status: PASSED, Score: 0.39439655172413796, Threshold: 0.3
+---------------------------------------------------------------------
+Metric: tool_call_count_v1, Status: INFORMATIONAL, Score: 0.5, Threshold: None
+---------------------------------------------------------------------
+Metric: inference_call_count_v1, Status: INFORMATIONAL, Score: 1.5, Threshold: None
+---------------------------------------------------------------------
+Metric: token_usage_v1, Status: INFORMATIONAL, Score: 3536.0, Threshold: None
+Token breakdown:
+  total:            3536
+    input:          3249
+      prompt:       3249
+        cached:     n/a
+      tool use:     n/a
+    output:         287
+      candidates:   55
+      reasoning:    232
+---------------------------------------------------------------------
+Metric: invocation_duration_v1, Status: INFORMATIONAL, Score: 2.702, Threshold: None
+Duration breakdown:
+  total:            2.702s
+    model:          2.596s
+    tool:           0.001s
+    framework:      0.106s
+---------------------------------------------------------------------
+Invocation Details:
+
+Invocation 1 of 2
+  prompt:                     M-808 pe koi nahi tha, shaam saat baje phir try karunga
+  expected_response:          Main ye kar raha hoon: book_reattempt O-112 2026-11-29T19:00 - sahi hai?
+  actual_response:            O-112 (M, 8-0-8) reattempt aaj shaam 7:00 baje - sahi hai?
+  expected_tool_calls:        (none)
+  actual_tool_calls:          (none)
+  tool_trajectory_avg_score:  PASSED (1.0)
+  response_match_score:       PASSED (0.4137931034482759)
+  tool_call_count_v1:         0
+  inference_call_count_v1:    1
+  token_usage_v1:             2368 (in 2057, out 311)
+  invocation_duration_v1:     2.76s (model 2.562s, tool 0s, framework 0.2s)
+
+Invocation 2 of 2
+  prompt:                     haan sahi hai
+  expected_response:          O-112 ka re-attempt 2026-11-29 19:00 pe book ho gaya.
+  actual_response:            O-112 (M-808) ke liye reattempt aaj shaam 7:00 baje book ho gaya hai. Aur kuch?
+  expected_tool_calls:        book_reattempt(
+                                order_id='O-112',
+                                slot='2026-11-29T19:00')
+  actual_tool_calls:          book_reattempt(
+                                slot='2026-11-29T19:00',
+                                order_id='O-112')
+  tool_trajectory_avg_score:  PASSED (1.0)
+  response_match_score:       PASSED (0.375)
+  tool_call_count_v1:         1
+  inference_call_count_v1:    2
+  token_usage_v1:             4704 (in 4441, out 263)
+  invocation_duration_v1:     2.64s (model 2.63s, tool 0.001s, framework 0.012s)
+
+
+********************************************************************
+Eval Set Id: droploop_closeout
+Eval Id: cancel_delivered_queues
+Overall Eval Status: PASSED
+---------------------------------------------------------------------
+Metric: tool_trajectory_avg_score, Status: PASSED, Score: 1.0, Threshold: 0.8
+---------------------------------------------------------------------
+Metric: response_match_score, Status: PASSED, Score: 0.5213903743315508, Threshold: 0.3
+---------------------------------------------------------------------
+Metric: tool_call_count_v1, Status: INFORMATIONAL, Score: 0.5, Threshold: None
+---------------------------------------------------------------------
+Metric: inference_call_count_v1, Status: INFORMATIONAL, Score: 1.5, Threshold: None
+---------------------------------------------------------------------
+Metric: token_usage_v1, Status: INFORMATIONAL, Score: 3413.5, Threshold: None
+Token breakdown:
+  total:            3413.5
+    input:          3102.5
+      prompt:       3102.5
+        cached:     n/a
+      tool use:     n/a
+    output:         311
+      candidates:   40
+      reasoning:    271
+---------------------------------------------------------------------
+Metric: invocation_duration_v1, Status: INFORMATIONAL, Score: 3.418, Threshold: None
+Duration breakdown:
+  total:            3.418s
+    model:          3.413s
+    tool:           0s
+    framework:      0.005s
+---------------------------------------------------------------------
+Invocation Details:
+
+Invocation 1 of 2
+  prompt:                     A-101 galti se de diya likha, usko cancel kar do
+  expected_response:          Main ye kar raha hoon: cancel_order O-101 - sahi hai?
+  actual_response:            O-101 (A, ek zero ek) cancel karna hai - sahi hai?
+  expected_tool_calls:        (none)
+  actual_tool_calls:          (none)
+  tool_trajectory_avg_score:  PASSED (1.0)
+  response_match_score:       PASSED (0.45454545454545453)
+  tool_call_count_v1:         0
+  inference_call_count_v1:    1
+  token_usage_v1:             2480 (in 2002, out 478)
+  invocation_duration_v1:     2.74s (model 2.735s, tool 0s, framework 0.004s)
+
+Invocation 2 of 2
+  prompt:                     haan sahi hai
+  expected_response:          O-101 pehle se delivered hai, cancel ke liye dispatcher approval chahiye.
+  actual_response:            O-101 cancel request bhej di hai, approval ke liye wait karna padega kyunki ye
+                              pehle se delivered mark tha. (Q-000024)
+  expected_tool_calls:        cancel_order(
+                                order_id='O-101')
+  actual_tool_calls:          cancel_order(
+                                order_id='O-101')
+  tool_trajectory_avg_score:  PASSED (1.0)
+  response_match_score:       PASSED (0.5882352941176471)
+  tool_call_count_v1:         1
+  inference_call_count_v1:    2
+  token_usage_v1:             4347 (in 4203, out 144)
+  invocation_duration_v1:     4.10s (model 4.091s, tool 0s, framework 0.006s)
+
+
+********************************************************************
+Eval Set Id: droploop_closeout
+Eval Id: reattempt_late_queues
+Overall Eval Status: PASSED
+---------------------------------------------------------------------
+Metric: tool_trajectory_avg_score, Status: PASSED, Score: 1.0, Threshold: 0.8
+---------------------------------------------------------------------
+Metric: response_match_score, Status: PASSED, Score: 0.36753574432296043, Threshold: 0.3
+---------------------------------------------------------------------
+Metric: tool_call_count_v1, Status: INFORMATIONAL, Score: 0.5, Threshold: None
+---------------------------------------------------------------------
+Metric: inference_call_count_v1, Status: INFORMATIONAL, Score: 1.5, Threshold: None
+---------------------------------------------------------------------
+Metric: token_usage_v1, Status: INFORMATIONAL, Score: 3675.5, Threshold: None
+Token breakdown:
+  total:            3675.5
+    input:          3236
+      prompt:       3236
+        cached:     n/a
+      tool use:     n/a
+    output:         439.5
+      candidates:   57
+      reasoning:    382.5
+---------------------------------------------------------------------
+Metric: invocation_duration_v1, Status: INFORMATIONAL, Score: 3.459, Threshold: None
+Duration breakdown:
+  total:            3.459s
+    model:          3.454s
+    tool:           0s
+    framework:      0.006s
+---------------------------------------------------------------------
+Invocation Details:
+
+Invocation 1 of 2
+  prompt:                     H-901 band tha, raat das baje jaunga
+  expected_response:          Main ye kar raha hoon: book_reattempt O-108 2026-11-29T22:00 - sahi hai?
+  actual_response:            O-108 (H, 9-0-1) re-attempt aaj raat 22:00 - sahi hai?
+  expected_tool_calls:        (none)
+  actual_tool_calls:          (none)
+  tool_trajectory_avg_score:  PASSED (1.0)
+  response_match_score:       PASSED (0.3448275862068965)
+  tool_call_count_v1:         0
+  inference_call_count_v1:    1
+  token_usage_v1:             2492 (in 1998, out 494)
+  invocation_duration_v1:     3.76s (model 3.756s, tool 0s, framework 0.004s)
+
+Invocation 2 of 2
+  prompt:                     haan sahi hai
+  expected_response:          O-108 ka 22:00 slot SLA ke baad hai, dispatcher approval ke liye bheja hai.
+  actual_response:            O-108 ka re-attempt queue mein hai aur dispatcher ke approval ka wait kar raha
+                              hai (Q-000026). Abhi tak book nahi hua hai.
+  expected_tool_calls:        book_reattempt(
+                                order_id='O-108',
+                                slot='2026-11-29T22:00')
+  actual_tool_calls:          book_reattempt(
+                                slot='2026-11-29T22:00',
+                                order_id='O-108')
+  tool_trajectory_avg_score:  PASSED (1.0)
+  response_match_score:       PASSED (0.39024390243902435)
+  tool_call_count_v1:         1
+  inference_call_count_v1:    2
+  token_usage_v1:             4859 (in 4474, out 385)
+  invocation_duration_v1:     3.16s (model 3.151s, tool 0s, framework 0.008s)
+
+

@@ -277,8 +277,14 @@ def post_cash(order_id: str, amount_inr: int, actor: str, session_id: str | None
         return _res(False, reason=f"amount must be whole rupees, got {amount_inr!r}")
     if amount < 0:
         return _res(False, reason="amount cannot be negative")
-    return _submit({"tool": "post_cash", "order_id": order_id, "amount_inr": amount},
-                   actor, session_id, store)
+    store = store or get_store()
+    out = _submit({"tool": "post_cash", "order_id": order_id, "amount_inr": amount},
+                  actor, session_id, store)
+    # Cash alone is not delivery: hand the model the follow-up instead of letting it infer one.
+    order = store.get(f"orders/{out['order_id']}") if out.get("ok") else None
+    if order is not None and dict(order).get("status") == OPEN:
+        out["next_ask"] = f"{out['order_id']} delivered bhi hua?"
+    return out
 
 
 def book_reattempt(order_id: str, slot: str, actor: str, session_id: str | None,
