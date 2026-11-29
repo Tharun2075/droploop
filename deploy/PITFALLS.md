@@ -4,7 +4,7 @@
 |---|---|---|---|
 | Cloud Run default request timeout is 300 s; a WebSocket is one request | https://cloud.google.com/run/docs/triggers/websockets (page 404'd for our fetcher 2026-11-29; from the doc as known, unconfirmed today) | rider socket drops after 5 min | `--timeout=3600` (the max) in cloud_run.sh; web client reconnects |
 | Reconnects can land on another instance | same page, "session affinity" | rider loses its live session | `--session-affinity` (best effort) |
-| Instances do not share memory | same page, "synchronize data between instances" | dispatcher sees a different queue than the rider wrote | `--max-instances=1` with DROPLOOP_STORE=memory; for scale use DROPLOOP_STORE=firestore |
+| Instances do not share memory | same page, "synchronize data between instances" | dispatcher sees a different queue than the rider wrote | DROPLOOP_STORE=firestore, default in both deploy scripts |
 | Secret env vars are read at instance start; `latest` drifts | https://docs.cloud.google.com/run/docs/configuring/services/secrets | rotated key not picked up / mixed versions | pin `DROPLOOP_KEY_VERSION=<n>` and `DROPLOOP_TOKEN_VERSION=<n>` for prod |
 | Runtime SA needs `roles/secretmanager.secretAccessor`; no regional secrets | same secrets page | deploy fails "Permission denied on secret" | cloud_run.sh binds the role on its own SA; secret uses automatic replication |
 | GOOGLE_CLOUD_PROJECT / GOOGLE_CLOUD_LOCATION / PORT / K_* are reserved on Agent Engine; avoid GOOGLE_CLOUD_AGENT_ENGINE_* names | https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/deploy-an-agent | create() rejects env_vars | model location goes in DROPLOOP_VERTEX_LOCATION (tested: test_deploy.py) |

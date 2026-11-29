@@ -162,23 +162,30 @@ class Store:
 
 
 _STORE: Store | None = None
+_SEEDED_DAY: str | None = None
 
 
 def get_store() -> Store:
-    global _STORE
+    global _STORE, _SEEDED_DAY
+    from .seed import day, daysheet_path, seed
     if _STORE is None:
         _STORE = Store()
-        from .seed import seed
-        if _STORE.get("riders/R-07") is None:
+    # A shared store (Firestore) outlives the process: seed once per day, so
+    # every day starts with the demo orders O-101.. and an open day sheet.
+    if _SEEDED_DAY != day():
+        if _STORE.get("riders/R-07") is None or _STORE.get(daysheet_path()) is None:
             seed(_STORE)
+        _SEEDED_DAY = day()
     return _STORE
 
 
 def reset_store(backend=None, seed_data: bool = True) -> Store:
     """Fresh store (tests, demo reset). Memory backend unless one is given."""
-    global _STORE
+    global _STORE, _SEEDED_DAY
     from .backend import MemoryBackend
+    from .seed import day
     _STORE = Store(backend or MemoryBackend())
+    _SEEDED_DAY = day()  # get_store() must not re-seed a store a test left empty
     if seed_data:
         from .seed import seed
         seed(_STORE)

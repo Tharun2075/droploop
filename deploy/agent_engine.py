@@ -62,7 +62,18 @@ RESERVED_ENV = {"GOOGLE_CLOUD_PROJECT", "GOOGLE_CLOUD_QUOTA_PROJECT", "GOOGLE_CL
 DRY_RUN_MESSAGE = "haan, O-101 ka cash 1500 liya"
 
 
-def deploy_config(bucket: str, display_name: str, description: str) -> dict:
+def env_vars(store: str = "firestore", project: str | None = None) -> dict:
+    """ENV_VARS plus the store: Firestore by default, so Agent Engine and Cloud Run
+    read one shared queue (an in-memory store is one per instance: the verifier on
+    the next turn may land on another instance and see an empty queue)."""
+    env = dict(ENV_VARS, DROPLOOP_STORE=store)
+    if store == "firestore" and project:
+        env["DROPLOOP_GCP_PROJECT"] = project
+    return env
+
+
+def deploy_config(bucket: str, display_name: str, description: str,
+                  store: str = "firestore", project: str | None = None) -> dict:
     """The config dict passed to client.agent_engines.create (one source of truth)."""
     return {
         "requirements": REQUIREMENTS,
@@ -70,7 +81,7 @@ def deploy_config(bucket: str, display_name: str, description: str) -> dict:
         "staging_bucket": bucket,
         "display_name": display_name,
         "description": description,
-        "env_vars": ENV_VARS,
+        "env_vars": env_vars(store, project),
         "agent_framework": "google-adk",
         # Lowest allowed (SDK range [0, 10], default 1): scale to zero when idle,
         # one instance at most, so the free-trial credit is not spent on idle replicas.
@@ -157,7 +168,7 @@ def dry_run(a) -> int:
     from droploop.agent import root_agent
 
     cfg = deploy_config(a.bucket or "gs://<project>-agent-staging", a.display_name,
-                        root_agent.description)
+                        root_agent.description, a.store, a.project)
     print(f"plan: vertexai.Client(project={a.project or '<project>'}, "
           f"location={a.region}).agent_engines.create(agent=AdkApp(root_agent), config=)")
     print("config:", json.dumps(cfg, indent=1))
@@ -179,6 +190,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--region", default="asia-south1")
     p.add_argument("--bucket", default=None, help="staging bucket (default gs://<project>-agent-staging)")
     p.add_argument("--display-name", default="DropLoop close-out")
+    p.add_argument("--store", choices=["firestore", "memory"], default="firestore",
+                   help="DROPLOOP_STORE inside Agent Engine (firestore = shared with Cloud Run)")
     p.add_argument("--dry-run", action="store_true",
                    help="build AdkApp locally and run one offline query; no Google Cloud")
     p.add_argument("--yes-deploy", action="store_true",
@@ -197,7 +210,7 @@ def main(argv: list[str] | None = None) -> int:
 
     from droploop.agent import root_agent
 
-    cfg = deploy_config(a.bucket, a.display_name, root_agent.description)
+    cfg = deploy_config(a.bucket, a.display_name, root_agent.description, a.store, a.project)
     print(f"plan: agent_engines.create(droploop_closeout) project={a.project} "
           f"region={a.region} staging={a.bucket}")
     if not a.yes_deploy:

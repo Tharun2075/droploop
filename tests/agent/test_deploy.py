@@ -27,6 +27,25 @@ def test_agent_engine_dry_run_builds_adkapp_and_queues_offline():
     assert 'call post_cash({"order_id": "O-101", "amount_inr": 1500})' in out
     assert "result queued_id=Q-" in out  # verifier gate queued the off-amount cash
     assert "dry run OK: nothing was sent to Google Cloud" in out
+    assert '"DROPLOOP_STORE": "firestore"' in out  # shared store is the default
+
+
+def test_agent_engine_config_shares_store():
+    # In-memory store is one per instance: the verifier's next turn saw an empty queue.
+    cfg = agent_engine.deploy_config("gs://b", "n", "d")
+    assert cfg["env_vars"]["DROPLOOP_STORE"] == "firestore"
+    mem = agent_engine.deploy_config("gs://b", "n", "d", store="memory")
+    assert mem["env_vars"]["DROPLOOP_STORE"] == "memory"
+
+
+def test_agent_engine_main_defaults_to_firestore(monkeypatch):
+    seen = []
+    real = agent_engine.deploy_config
+    monkeypatch.setattr(agent_engine, "deploy_config",
+                        lambda *a, **k: seen.append((a, k)) or real(*a, **k))
+    assert agent_engine.main(["--project", "p", "--bucket", "gs://b"]) == 0
+    (args, kw), = seen
+    assert kw.get("store", args[3] if len(args) > 3 else None) == "firestore"
 
 
 def test_agent_engine_config_avoids_reserved_env_vars():

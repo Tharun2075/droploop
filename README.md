@@ -1,5 +1,7 @@
 # DropLoop
 
+**Try it live:** [rider page](https://droploop-puywhdzfzq-el.a.run.app) · [dispatcher console](https://droploop-puywhdzfzq-el.a.run.app/dispatch) (synthetic demo orders O-101..O-112, reseeded daily)
+
 A voice close-out agent for delivery riders, built for **Build with Gemini**. The rider holds a button and says one
 Hinglish sentence: "Flat C-12 done, cash 560, next wala customer phone nahi utha raha, kal shaam try karo."
 DropLoop (Gemini Live API, native audio, function calling) turns it into real writes: `mark_delivered`, `post_cash`,
@@ -19,7 +21,7 @@ Screenshots come from a local run on synthetic seed data (1 rider, 12 orders), w
 | Speech end to first agent audio (T1) | median 825 ms, p90 856 ms (nearest rank), 10 spoken Hinglish clips, `gemini-3.1-flash-live-preview` | `droploop/.reports/voice-t1t4.json` |
 | Barge-in (T4) | 10/10 runs, playback cut 55-62 ms after the rider starts talking, cash posted once; `gemini-3.8-live` | `droploop/.reports/voice-t1t4.json`, `droploop/.reports/voice-t4.json` |
 | Noise test | 60 clips: 96.7% of amounts right at 5 dB SNR, 90.0% at 0 dB; the read-back exposed 4 of 4 misheard amounts | `docs/noise-RESULTS.md`, `docs/noise-SOURCES.md` |
-| Offline tests | 133 passed | `uv run --extra agent --extra a2a pytest -q` |
+| Offline tests | 140 passed | `uv run --extra agent --extra a2a pytest -q` |
 | ADK eval set | 12 cases; 7 scored, 7/7 passed; 5 not scored (free-tier 429 quota; the 12th case, `order_id_not_flat`, is new and not run yet) | `.reports/adk-eval.txt`, `.reports/adk-eval-rerun-2026-11-29.txt` |
 
 Caveats: the noise test used one synthetic voice (macOS `say`) over real traffic noise, scored with a flash-lite model
@@ -39,7 +41,7 @@ uv run uvicorn app:app --port 8000
 ```
 
 - Dispatcher console: http://127.0.0.1:8000/dispatch
-- Health check: http://127.0.0.1:8000/healthz
+- Health check: http://127.0.0.1:8000/health
 
 **2. With a free Gemini key (voice).** Get a free key from Google AI Studio and keep it in your environment, never in the repo.
 
@@ -56,7 +58,8 @@ says "Sending audio". The free tier has small per-model daily quotas; `DROPLOOP_
 ![DropLoop architecture](docs/img/architecture.png)
 
 The rider's browser streams 16 kHz PCM to a FastAPI WebSocket proxy that holds the API key and routes tool calls.
-Every tool call goes through the core verifier, then Firestore-style transactions (an in-memory store is used locally).
+Every tool call goes through the core verifier, then Firestore transactions. In the cloud, Cloud Run and the Agent Engine agent share one Firestore store, so the
+verifier sees every queued item; an in-memory store is used locally.
 Code: `droploop/core` (tools, verifier, queue, undo, store), `droploop/voice` (Live session), `web/` (rider and dispatcher pages).
 
 ## ADK agent
@@ -84,7 +87,7 @@ GOOGLE_API_KEY=... uv run adk run droploop/agent
 
 ```bash
 uv sync --extra agent --extra a2a   # the agent and deploy tests import google-adk and a2a
-uv run pytest -q                    # 133 offline tests (core, voice, agent, deploy), no key needed
+uv run pytest -q                    # 140 offline tests (core, voice, agent, deploy), no key needed
 uv run python tools/text_harness.py --url ws://127.0.0.1:8000/ws/rider                    # T2, live model, text mode
 uv run python tools/t1_t4_runner.py --base http://127.0.0.1:8000 --t1 20 --out t1t4.json   # T1 latency, T4 barge-in
 uv run python tools/t7_check.py                                                            # T7: HUD vs server latency log
@@ -98,7 +101,8 @@ Vertex AI Agent Engine), `register_gemini_enterprise.py` (adds the agent to a Ge
 
 ## Honest status
 
-- Live on Cloud Run in `asia-south1` (rider page and dispatcher console), deployed with `deploy/cloud_run.sh`.
+- Live on Cloud Run in `asia-south1` (rider page and dispatcher console), deployed with `deploy/cloud_run.sh`;
+  state lives in Firestore (`asia-south1`), shared with the Agent Engine agent.
 - The ADK agent runs on Vertex AI Agent Engine and is registered as an agent in a Gemini Enterprise app (30-day trial licence).
 - ADK eval: 7 of 12 cases scored (all passed); 5 are unscored because the free-tier quota ran out (429), including the newest case.
 - No rider login yet; the dispatcher console is behind a shared token. Enough for the demo, not for production.

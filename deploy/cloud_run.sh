@@ -31,6 +31,10 @@ TOKEN_SECRET="${DROPLOOP_TOKEN_SECRET:-dispatch-token}"
 TOKEN_VERSION="${DROPLOOP_TOKEN_VERSION:-latest}"
 # gcloud account: set DROPLOOP_GCP_ACCOUNT (else gcloud's active account is used).
 ACCOUNT="${DROPLOOP_GCP_ACCOUNT:-}"
+# Store: firestore (default) = one shared store for every Cloud Run instance and for
+# Agent Engine; needs the (default) Firestore database in native mode, created once:
+#   gcloud firestore databases create --database='(default)' --location=$REGION --type=firestore-native
+STORE="${DROPLOOP_STORE:-firestore}"
 
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -55,16 +59,16 @@ G=(gcloud --project="$PROJECT")
 # Pitfalls set here (deploy/PITFALLS.md):
 #  --timeout=3600        a WebSocket is one request; the default 300 s cuts the rider off
 #  --session-affinity    a reconnecting rider lands on the same instance (best effort)
-#  --max-instances=1     state is the in-memory store (DROPLOOP_STORE=memory); two
-#                        instances would show the dispatcher a different queue
+#  --max-instances=1     cost cap only; firestore is shared
 #  --min-instances=0     no idle bill; first request pays a cold start
 #  --concurrency=80      each open socket holds one slot
 CMDS=(
-  "${G[*]} services enable run.googleapis.com cloudbuild.googleapis.com artifactregistry.googleapis.com secretmanager.googleapis.com"
+  "${G[*]} services enable run.googleapis.com cloudbuild.googleapis.com artifactregistry.googleapis.com secretmanager.googleapis.com firestore.googleapis.com"
   "${G[*]} iam service-accounts create ${SERVICE}-run --display-name=DropLoop-Cloud-Run"
   "${G[*]} secrets add-iam-policy-binding ${SECRET} --member=serviceAccount:${SA} --role=roles/secretmanager.secretAccessor"
   "${G[*]} secrets add-iam-policy-binding ${TOKEN_SECRET} --member=serviceAccount:${SA} --role=roles/secretmanager.secretAccessor"
-  "${G[*]} run deploy ${SERVICE} --source=. --region=${REGION} --service-account=${SA} --allow-unauthenticated --set-secrets=GEMINI_API_KEY=${SECRET}:${SECRET_VERSION},DROPLOOP_DISPATCH_TOKEN=${TOKEN_SECRET}:${TOKEN_VERSION} --set-env-vars=DROPLOOP_STORE=memory,LOG_LEVEL=INFO --timeout=3600 --session-affinity --max-instances=1 --min-instances=0 --concurrency=80 --cpu=1 --memory=512Mi"
+  "${G[*]} projects add-iam-policy-binding ${PROJECT} --member=serviceAccount:${SA} --role=roles/datastore.user --condition=None --format=none"
+  "${G[*]} run deploy ${SERVICE} --source=. --region=${REGION} --service-account=${SA} --allow-unauthenticated --set-secrets=GEMINI_API_KEY=${SECRET}:${SECRET_VERSION},DROPLOOP_DISPATCH_TOKEN=${TOKEN_SECRET}:${TOKEN_VERSION} --set-env-vars=DROPLOOP_STORE=${STORE},DROPLOOP_GCP_PROJECT=${PROJECT},LOG_LEVEL=INFO --timeout=3600 --session-affinity --max-instances=1 --min-instances=0 --concurrency=80 --cpu=1 --memory=512Mi"
   "${G[*]} run services describe ${SERVICE} --region=${REGION} --format='value(status.url)'"
 )
 

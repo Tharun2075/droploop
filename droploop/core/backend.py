@@ -19,6 +19,7 @@ import threading
 from typing import Any, Callable
 
 _DELETED = object()
+MAX_TX_ATTEMPTS = 30
 
 
 class Tx:
@@ -136,7 +137,9 @@ class FirestoreBackend:
                     transaction.set(ref, doc)
             return result
 
-        return run(client.transaction())
+        # Every write bumps one sequence doc, so parallel writers contend on it;
+        # the SDK default of 5 attempts fails at ~6 parallel writes (emulator test).
+        return run(client.transaction(max_attempts=MAX_TX_ATTEMPTS))
 
     def raw_get(self, path: str) -> dict | None:
         snap = self._client.document(path).get()

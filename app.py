@@ -17,7 +17,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from droploop.voice import core_api
-from droploop.voice.hub import hub, snapshot
+from droploop.voice.hub import cached_snapshot, hub
 from droploop.voice.session import RiderSession
 
 logging.basicConfig(level=os.environ.get("LOG_LEVEL", "INFO"))
@@ -78,7 +78,7 @@ def healthz():
 
 @app.get("/api/state")
 def state():
-    return snapshot()
+    return cached_snapshot()
 
 
 @app.post("/api/queue/{item_id}/{verb}")
