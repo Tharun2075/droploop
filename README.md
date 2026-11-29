@@ -22,7 +22,7 @@ Screenshots come from a local run on synthetic seed data (1 rider, 12 orders), w
 | Barge-in (T4) | 10/10 runs, playback cut 55-62 ms after the rider starts talking, cash posted once; `gemini-3.8-live` | `droploop/.reports/voice-t1t4.json`, `droploop/.reports/voice-t4.json` |
 | Noise test | 60 clips: 96.7% of amounts right at 5 dB SNR, 90.0% at 0 dB; the read-back exposed 4 of 4 misheard amounts | `docs/noise-RESULTS.md`, `docs/noise-SOURCES.md` |
 | Offline tests | 140 passed | `uv run --extra agent --extra a2a pytest -q` |
-| ADK eval set | 12 cases; 7 scored, 7/7 passed; 5 not scored (free-tier 429 quota; the 12th case, `order_id_not_flat`, is new and not run yet) | `.reports/adk-eval.txt`, `.reports/adk-eval-rerun-2026-11-29.txt` |
+| ADK eval set | 12 cases, all scored on Vertex AI (gemini-3-flash-preview): 11/12 passed; `order_id_not_flat` fails tool trajectory (reads O-101 right but adds an unasked mark_delivered) | `.reports/adk-eval.txt` (earlier free-tier run: `.reports/adk-eval-2026-11-29-api.txt`) |
 
 Caveats: the noise test used one synthetic voice (macOS `say`) over real traffic noise, scored with a flash-lite model
 through `generateContent`, not the Live API. T1 and T4 used different Live models. Thinking budget was the main latency
@@ -104,7 +104,7 @@ Vertex AI Agent Engine), `register_gemini_enterprise.py` (adds the agent to a Ge
 - Live on Cloud Run in `asia-south1` (rider page and dispatcher console), deployed with `deploy/cloud_run.sh`;
   state lives in Firestore (`asia-south1`), shared with the Agent Engine agent.
 - The ADK agent runs on Vertex AI Agent Engine and is registered as an agent in a Gemini Enterprise app (30-day trial licence).
-- ADK eval: 7 of 12 cases scored (all passed); 5 are unscored because the free-tier quota ran out (429), including the newest case.
+- ADK eval: 11 of 12 cases pass on Vertex AI; `order_id_not_flat` fails because the agent also marks the order delivered when the rider only reports cash (open fix).
 - No rider login yet; the dispatcher console is behind a shared token. Enough for the demo, not for production.
 - Gemini Live API calls from the rider page are not pinned to India.
 - Synthetic orders only (1 rider, 12 orders).
